@@ -5,7 +5,7 @@
     "invariants": [],
     "description": "Créer le socle Django (`manage.py`, `config/settings.py`, `config/urls.py`, `config/wsgi.py`, `qcm/__init__.py`, `qcm/apps.py`, `qcm/urls.py`), activer SQLite en mode WAL (`PRAGMA journal_mode=WAL;` via signal `connection_created`), vérifier la configuration `ruff` et `pytest-django` dans `pyproject.toml`, ajouter `qcm/tests/test_socle.py` vérifiant le chargement Django et le mode WAL, et valider `uv run python manage.py makemigrations --check --dry-run`.",
     "test_command": "uv run pytest -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T02",

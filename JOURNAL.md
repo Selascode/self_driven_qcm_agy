@@ -59,4 +59,23 @@
 
 ## Historique des tickets
 
-*(À compléter à chaque clôture de ticket `T01` à `T18`)*
+### T01 — Initialisation Django & Outillage (2026-12-09)
+
+- **Fichiers créés :**
+  - `manage.py`
+  - `config/__init__.py`, `config/settings.py`, `config/urls.py`, `config/wsgi.py`, `config/db.py`
+  - `qcm/__init__.py`, `qcm/apps.py`, `qcm/urls.py`
+  - `qcm/tests/__init__.py`, `qcm/tests/test_socle.py`
+- **Fichiers modifiés :**
+  - `pyproject.toml` : exclusion `ralph_loop.py` (orchestrateur hors périmètre) dans `[tool.ruff].extend-exclude` pour que `uv run ruff check .` passe.
+- **Implémentation :**
+  - Projet Django (`config`) et application métier `qcm` câblés ; SQLite par défaut (`db.sqlite3`, base de test `test_db.sqlite3`).
+  - Mode WAL activé via le récepteur `connection_created` (`config/db.py`), branché dans `QcmConfig.ready()` : `PRAGMA journal_mode=WAL;` + `PRAGMA synchronous=NORMAL;` (ignoré en base mémoire).
+- **Invariants couverts :** aucun invariant spécifique (`T01.invariants = []`).
+- **Tests (`qcm/tests/test_socle.py`) :** chargement Django + `qcm` installée, moteur SQLite, `journal_mode == "wal"`, WAL persistant sur fichier `.sqlite3`, `ROOT_URLCONF == "config.urls"`.
+- **Validation (exit 0) :**
+  - `uv run pytest -q` → 5 passed
+  - `uv run ruff check .` → All checks passed!
+  - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+- [2026-12-09 00:44:04] [T01] Initialisation Django & Outillage — Validé automatiquement (169.0s).
