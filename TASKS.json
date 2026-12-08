@@ -1,0 +1,197 @@
+[
+  {
+    "id": "T01",
+    "title": "Initialisation Django & Outillage",
+    "invariants": [],
+    "description": "Créer le socle Django (`manage.py`, `config/settings.py`, `config/urls.py`, `config/wsgi.py`, `qcm/__init__.py`, `qcm/apps.py`, `qcm/urls.py`), activer SQLite en mode WAL (`PRAGMA journal_mode=WAL;` via signal `connection_created`), vérifier la configuration `ruff` et `pytest-django` dans `pyproject.toml`, ajouter `qcm/tests/test_socle.py` vérifiant le chargement Django et le mode WAL, et valider `uv run python manage.py makemigrations --check --dry-run`.",
+    "test_command": "uv run pytest -q",
+    "status": "pending"
+  },
+  {
+    "id": "T02",
+    "title": "Modèle de données canonique (qcm/models.py)",
+    "invariants": [],
+    "description": "Implémenter dans `qcm/models.py` et migrer les 10 entités de `docs/SPEC.md` §3 : `Groupe`, `Student` (`code_etudiant` unique sans PIN, `identifiant_insa` optionnel), `QuestionSet`, `Question` (`enonce`, `image` optionnel, `type_question` UNIQUE|MULTIPLE, `facteur_penalite` Decimal défaut 0.5), `Choice` (`ordre` 0..5, validation 2 à 6 choix et >= 1 `est_correct=True`), `Quiz` + `QuizQuestion` (`ordre`), `Session` (`code_session` 6 chars unique, `statut` ATTENTE|EN_COURS|PAUSE|TERMINEE, `etape_courante_index`, `duree_etape_sec` défaut 30, `ends_at`, `remaining_seconds_on_pause`), `Step` (1 à 4 questions ordonnées), `Participant` (`unique_together=('session','student')`, `couleur_base_index`, `cookie_appareil`, `connecte`, `derniere_activite`), `Answer` (`unique_together=('participant','step','question')`, `choix_selectionnes`, `id_client` unique, `source` APPLI|PAPIER, `soumis_at`). Couvrir par `qcm/tests/test_modeles.py`.",
+    "test_command": "uv run pytest qcm/tests/test_modeles.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T03",
+    "title": "Fonctions pures : Couleurs, Symboles et Notation",
+    "invariants": [
+      "INV-UI-04"
+    ],
+    "description": "Implémenter `qcm/couleurs.py` (palette canonique 0..3 : Bleu `#1D4ED8` `●`, Rouge `#B91C1C` `▲`, Vert `#15803D` `■`, Jaune/Or `#B45309` `◆` et libellés textuels) et `qcm/notation.py` (fonctions pures sans dépendance HTTP : `UNIQUE` +1/0/-penalité, `MULTIPLE` 0 abstention / -penalité si choix faux / +|S|/|C| sinon, note finale >= 0 et conversion sur `/20`). Couvrir par `qcm/tests/test_couleurs.py` et `qcm/tests/test_notation.py`.",
+    "test_command": "uv run pytest qcm/tests/test_couleurs.py qcm/tests/test_notation.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T04",
+    "title": "Authentification Professeur & Contrôle d'accès",
+    "invariants": [
+      "INV-AUTH-01",
+      "INV-AUTH-02"
+    ],
+    "description": "Implémenter la page d'accueil publique `/` affichant uniquement « Rejoindre une séance » et « Espace professeur », les vues `/accounts/login/` et `/accounts/logout/`, ainsi que la protection `@login_required` et l'isolation stricte par `proprietaire` (HTTP 302 si anonyme, HTTP 403/404 si autre professeur) sur toutes les vues `/prof/...`. Couvrir par `qcm/tests/test_securite.py`.",
+    "test_command": "uv run pytest qcm/tests/test_securite.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T05",
+    "title": "Gestion des Groupes, Élèves et Imports (Web + CLI)",
+    "invariants": [
+      "INV-AUTH-02",
+      "INV-UI-02"
+    ],
+    "description": "Implémenter le CRUD `Groupe` et `Student` dans l'espace professeur (hors `/admin/`), la génération automatique d'identifiant lisible unique sans PIN (`code_etudiant`, ex. `MARIE-DUP33`), ainsi que l'import transactionnel CSV/JSON (`nom`, `prenom`, `identifiant_insa` optionnel, sans écraser les élèves existants) depuis l'interface Web et la commande `manage.py import_participants` (recherche de groupe insensible à la casse `nom__iexact`). Couvrir par `qcm/tests/test_groupes.py` et `qcm/tests/test_import_participants.py`.",
+    "test_command": "uv run pytest qcm/tests/test_groupes.py qcm/tests/test_import_participants.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T06",
+    "title": "Banque de questions (QuestionSet) et Composition de Quiz",
+    "invariants": [
+      "INV-AUTH-02",
+      "INV-UI-02"
+    ],
+    "description": "Implémenter le CRUD `QuestionSet`, `Question` (support KaTeX et images) et `Choice` dans l'espace professeur, la composition ordonnée d'un `Quiz` via `QuizQuestion`, ainsi que l'import transactionnel CSV/JSON de questions (Web + commande `manage.py import_quiz`) validant strictement 2 à 6 choix et au moins 1 choix correct avant insertion. Couvrir par `qcm/tests/test_banque_v3.py` et `qcm/tests/test_import_questions.py`.",
+    "test_command": "uv run pytest qcm/tests/test_banque_v3.py qcm/tests/test_import_questions.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T07",
+    "title": "Algorithme de Rotation par Blocs & Création de séance",
+    "invariants": [
+      "INV-ROT-01"
+    ],
+    "description": "Implémenter la création de `Session` (`code_session` 6 caractères alphanumériques majuscules), le partitionnement des questions du `Quiz` en blocs consécutifs de taille max 4, la génération des `Step` ($T_k$ étapes par bloc $B_k$), la création équilibrée des `Participant` (`couleur_base_index`) et l'attribution déterministe `(i_p + r) mod T_k` garantissant que chaque élève répond exactement une fois à chaque question du bloc (`INV-ROT-01`). Générer le QR code utilisant l'IP LAN réelle (`ALLOWED_HOSTS` configuré). Couvrir par `qcm/tests/test_repartition.py` et `qcm/tests/test_qr_url.py`.",
+    "test_command": "uv run pytest qcm/tests/test_repartition.py qcm/tests/test_qr_url.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T08",
+    "title": "Machine à états de séance & Contrôles professeur",
+    "invariants": [
+      "INV-AUTH-02"
+    ],
+    "description": "Implémenter les transitions serveur de `Session.statut` (`ATTENTE` -> `EN_COURS` <-> `PAUSE` -> `TERMINEE`) et les actions professeur : Démarrer, Pause (sauvegarde `remaining_seconds_on_pause`), Reprendre, Ajouter temps (+15s), Étape suivante/précédente, Terminer, ainsi que le passage/clôture automatique lorsque `now >= ends_at`. Couvrir par `qcm/tests/test_pilotage.py` et `qcm/tests/test_timer.py`.",
+    "test_command": "uv run pytest qcm/tests/test_pilotage.py qcm/tests/test_timer.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T09",
+    "title": "Connexion Élève et Verrouillage par Cookie HttpOnly",
+    "invariants": [
+      "INV-SEC"
+    ],
+    "description": "Implémenter `/rejoindre/` et la liaison première connexion élève (`code_etudiant` + `Session`) <-> jeton aléatoire signé (`Participant.cookie_appareil`, `connecte=True`) déposé en cookie `HttpOnly` (`SameSite=Lax`). Refuser avec HTTP 403 et message explicite toute connexion concurrente depuis un autre appareil ou tout changement d'élève sur le même appareil ; supporter la reconnexion avec le bon cookie et l'action professeur de réinitialisation d'appareil. Couvrir par `qcm/tests/test_auth_eleve.py` et `qcm/tests/test_participants.py`.",
+    "test_command": "uv run pytest qcm/tests/test_auth_eleve.py qcm/tests/test_participants.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T10",
+    "title": "Endpoint de Polling Élève (/api/seance/<code>/etat/)",
+    "invariants": [
+      "INV-SEC-01"
+    ],
+    "description": "Implémenter `GET /api/seance/<code_session>/etat/` retournant uniquement `statut`, `step_index`, `ends_at`, `couleur_index`, `couleur_hex`, `symbole`, `nb_choix`, `deja_repondu` pour le participant authentifié par son cookie appareil. Garantir par test automatisé l'absence totale des clés/contenus `enonce`, `texte`, `est_correct` et `reponse` dans le JSON et le HTML côté élève (`INV-SEC-01`). Couvrir par `qcm/tests/test_api_eleve.py`.",
+    "test_command": "uv run pytest qcm/tests/test_api_eleve.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T11",
+    "title": "Soumission des réponses (/api/seance/<code>/repondre/) & Mode dégradé",
+    "invariants": [
+      "INV-SEC",
+      "INV-SEC-01"
+    ],
+    "description": "Implémenter `POST /api/seance/<code_session>/repondre/` (`step_index`, `choix`, `id_client`) : validation stricte `statut == 'EN_COURS'` et `now <= ends_at` (tolérance `0 ms`, rejet HTTP 410/403 hors délai), réponse définitive (HTTP 409 si autre `id_client`), idempotence (HTTP 200 si même `id_client`). Implémenter la file d'attente `localStorage` + backoff exponentiel dans `static/qcm/eleve.js` n'affichant « Réponse enregistrée » qu'après accusé HTTP 200. Couvrir par `qcm/tests/test_reponses.py` et `qcm/tests/test_parcours_v1.py`.",
+    "test_command": "uv run pytest qcm/tests/test_reponses.py qcm/tests/test_parcours_v1.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T12",
+    "title": "Design System de base (base.html, app.css, Polices locales)",
+    "invariants": [
+      "INV-UI-02",
+      "INV-UI-04"
+    ],
+    "description": "Créer `templates/qcm/base.html` et `static/qcm/app.css` avec la police locale `Atkinson Hyperlegible` dans `static/qcm/fonts/`, les tokens CSS `:root` de `docs/SPEC.md` §7 bis (fond `#F8FAFC`, cartes `#FFFFFF`, bordures `#E2E8F0`, focus visible `2px`, chiffres tabulaires, badges de statut, alertes flash) et la barre de navigation professeur (sans redirection vers `/admin/`). Couvrir par `qcm/tests/test_accessibilite.py`.",
+    "test_command": "uv run pytest qcm/tests/test_accessibilite.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T13",
+    "title": "Espace Professeur & Écran Pré-séance temps réel (prof.css, participants.js)",
+    "invariants": [
+      "INV-AUTH-02",
+      "INV-UI-02"
+    ],
+    "description": "Finaliser l'interface professeur (`static/qcm/prof.css`, `static/qcm/participants.js`) : tableau de bord structuré en cartes, gestion complète QCM/Groupes, vue de pilotage `GET /prof/seance/<code_session>/` (confirmations sur actions destructrices + participants temps réel) et vue pré-séance `GET /prof/seance/<code_session>/participants/` (grille responsive passant au vert `#DCFCE7`/`#16A34A` par polling + bouton reset appareil). Ajouter les nouveaux tests UI dans `qcm/tests/test_prof_ui.py` sans modifier les fichiers de test déjà commités, et valider avec `test_pilotage.py` et `test_participants.py`.",
+    "test_command": "uv run pytest qcm/tests/test_prof_ui.py qcm/tests/test_pilotage.py qcm/tests/test_participants.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T14",
+    "title": "Vue Tableau Vidéoprojecteur plein écran (tableau.css, tableau.js)",
+    "invariants": [
+      "INV-UI-01",
+      "INV-UI-02",
+      "INV-UI-04"
+    ],
+    "description": "Implémenter la vue `GET /prof/seance/<code_session>/tableau/` (`static/qcm/tableau.css`, `static/qcm/tableau.js`) plein écran 16:9 (`100vw`, `100vh` sans scroll vertical) : grille adaptative 1, 2 ou 2×2 questions, bordure `6px` + badge symbole (`● ▲ ■ ◆`) + `aria-label`, rendu KaTeX et images, bandeau supérieur ≤ 12% avec minuteur géant (alerte < 10 s), compteur de réponses `X / Y` et QR code pré-séance. Garantir zéro bouton de pilotage dans le DOM (`INV-UI-01`). Ajouter les nouveaux tests dans `qcm/tests/test_tableau_ui.py` sans modifier les fichiers de test déjà commités, et valider avec `test_accessibilite.py` et `test_pilotage.py`.",
+    "test_command": "uv run pytest qcm/tests/test_tableau_ui.py qcm/tests/test_accessibilite.py qcm/tests/test_pilotage.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T15",
+    "title": "Interface Élève Mobile-first (eleve.css, eleve.js)",
+    "invariants": [
+      "INV-SEC-01",
+      "INV-UI-02",
+      "INV-UI-03",
+      "INV-UI-04"
+    ],
+    "description": "Finaliser la vue `GET /seance/<code_session>/` (`static/qcm/eleve.css`, `static/qcm/eleve.js`) mobile-first (`360px`–`430px`, `100dvh`, zéro scroll horizontal) : bandeau « Couleur + Symbole » avec `aria-label` et temps restant, boutons tactiles `A..F` >= `64px` (WCAG AA) sans énoncé ni texte de choix, retour visuel immédiat et gestion de tous les états (attente, répondu, expiré, terminé, hors-ligne). Ajouter les nouveaux tests dans `qcm/tests/test_eleve_ui.py` sans modifier les fichiers de test déjà commités, et valider avec `test_accessibilite.py` et `test_api_eleve.py`.",
+    "test_command": "uv run pytest qcm/tests/test_eleve_ui.py qcm/tests/test_accessibilite.py qcm/tests/test_api_eleve.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T16",
+    "title": "Page Résultats et Export CSV INSA (qcm/resultats.py, qcm/exports.py)",
+    "invariants": [
+      "INV-AUTH-02",
+      "INV-UI-02"
+    ],
+    "description": "Implémenter `qcm/resultats.py` et la vue professeur de synthèse par séance (notes par élève, détail par question, taux de réussite par question) ainsi que `qcm/exports.py` générant l'export CSV UTF-8 avec BOM pour Excel (`identifiant_insa`, `code_etudiant`, `nom`, `prenom`, `note_brute`, `note_sur_20`, scores par question). Couvrir par `qcm/tests/test_resultats.py` et `qcm/tests/test_exports.py`.",
+    "test_command": "uv run pytest qcm/tests/test_resultats.py qcm/tests/test_exports.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T17",
+    "title": "Mode Papier (Feuille imprimable, Saisie et Fusion)",
+    "invariants": [
+      "INV-PAP-01",
+      "INV-AUTH-02",
+      "INV-UI-02"
+    ],
+    "description": "Implémenter la feuille de réponse imprimable (HTML print ou PDF) listant questions et cases `A..F` par élève (`identifiant_insa` / `code_etudiant`) et le formulaire professeur de saisie manuelle (`source='PAPIER'`). Garantir la règle de fusion stricte (`INV-PAP-01`) : une réponse existante `source='APPLI'` pour `(participant, question)` n'est jamais écrasée par une saisie `PAPIER`. Couvrir par `qcm/tests/test_saisie_papier.py`.",
+    "test_command": "uv run pytest qcm/tests/test_saisie_papier.py -q",
+    "status": "pending"
+  },
+  {
+    "id": "T18",
+    "title": "Tests Smoke Visuels & E2E Adversariaux (Playwright)",
+    "invariants": [
+      "INV-UI-01",
+      "INV-UI-02",
+      "INV-UI-03",
+      "INV-UI-04",
+      "INV-SEC",
+      "INV-SEC-01"
+    ],
+    "description": "Implémenter `qcm/tests/test_ui_layout.py` vérifiant sur serveur live en `1280×720` (Tableau) et `390×844` (Élève) : 0 erreur console JS, 0 débordement horizontal (`scrollWidth <= innerWidth`), chargement effectif des feuilles CSS (`app.css` + dédiée), boutons tactiles >= `44×44px`, absence de bouton de pilotage sur Tableau et scénario adversarial de 2 navigateurs concurrents sur le même `code_etudiant` (refus HTTP 403).",
+    "test_command": "uv run pytest qcm/tests/test_ui_layout.py -q",
+    "status": "pending"
+  }
+]
