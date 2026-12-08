@@ -1,0 +1,52 @@
+{% extends "qcm/base.html" %}
+
+{% block titre %}Espace professeur — QCM en direct{% endblock %}
+
+{% block contenu %}
+<h1>Espace professeur</h1>
+<p>Bonjour {{ user.get_username }}.</p>
+
+<section class="carte" aria-labelledby="titre-groupes">
+  <h2 id="titre-groupes">Mes groupes</h2>
+  {% if groupes %}
+    <ul>
+      {% for groupe in groupes %}<li>{{ groupe.nom }}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p>Aucun groupe pour le moment.</p>
+  {% endif %}
+</section>
+
+<section class="carte" aria-labelledby="titre-banques">
+  <h2 id="titre-banques">Mes banques de questions</h2>
+  {% if question_sets %}
+    <ul>
+      {% for banque in question_sets %}<li>{{ banque.titre }}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p>Aucune banque pour le moment.</p>
+  {% endif %}
+</section>
+
+<section class="carte" aria-labelledby="titre-quiz">
+  <h2 id="titre-quiz">Mes QCM</h2>
+  {% if quiz %}
+    <ul>
+      {% for item in quiz %}<li>{{ item.titre }}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p>Aucun QCM pour le moment.</p>
+  {% endif %}
+</section>
+
+<section class="carte" aria-labelledby="titre-seances">
+  <h2 id="titre-seances">Mes séances</h2>
+  {% if sessions %}
+    <ul>
+      {% for seance in sessions %}<li>{{ seance.code_session }} — {{ seance.get_statut_display }}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p>Aucune séance pour le moment.</p>
+  {% endif %}
+</section>
+{% endblock %}

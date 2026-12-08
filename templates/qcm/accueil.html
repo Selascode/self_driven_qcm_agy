@@ -1,0 +1,18 @@
+{% extends "qcm/base.html" %}
+
+{% block titre %}Accueil — QCM en direct{% endblock %}
+
+{% block contenu %}
+<section class="carte" aria-labelledby="titre-accueil">
+  <h1 id="titre-accueil">QCM en direct</h1>
+  <p>Choisissez votre action pour commencer.</p>
+  <p>
+    <a class="bouton bouton--principal" data-action="rejoindre" href="/rejoindre/">
+      Rejoindre une séance
+    </a>
+    <a class="bouton" data-action="espace-professeur" href="/accounts/login/">
+      Espace professeur
+    </a>
+  </p>
+</section>
+{% endblock %}

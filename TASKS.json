@@ -34,7 +34,7 @@
     ],
     "description": "Implémenter la page d'accueil publique `/` affichant uniquement « Rejoindre une séance » et « Espace professeur », les vues `/accounts/login/` et `/accounts/logout/`, ainsi que la protection `@login_required` et l'isolation stricte par `proprietaire` (HTTP 302 si anonyme, HTTP 403/404 si autre professeur) sur toutes les vues `/prof/...`. Couvrir par `qcm/tests/test_securite.py`.",
     "test_command": "uv run pytest qcm/tests/test_securite.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T05",

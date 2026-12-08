@@ -111,3 +111,25 @@
   - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
 
 - [2026-12-09 00:49:55] [T03] Fonctions pures : Couleurs, Symboles et Notation — Validé automatiquement (128.8s).
+
+### T04 — Authentification Professeur & Contrôle d'accès (2026-12-09)
+
+- **Fichiers créés :**
+  - `qcm/views.py` — vues `accueil`, `rejoindre`, `LoginProfesseurView`, `LogoutProfesseurView` et `espace_professeur` (`@login_required`).
+  - `qcm/securite.py` — helper `objet_du_proprietaire_ou_404` (isolation stricte par `proprietaire`, `Http404`).
+  - `qcm/tests/test_securite.py` — oracle T04 (accueil public, pages publiques, redirection anonymous, login/logout, isolation par propriétaire).
+  - `templates/qcm/` — `base.html`, `accueil.html`, `rejoindre.html`, `login.html`, `prof/tableau_de_bord.html` (templates dédiés, hors `/admin/`).
+- **Fichiers modifiés :**
+  - `qcm/urls.py` — routes `accueil`, `rejoindre`, `login`, `logout`, `espace_professeur`.
+- **Implémentation :**
+  - `/` public affichant uniquement « Rejoindre une séance » (`/rejoindre/`) et « Espace professeur » (`/accounts/login/`), sans lien `/admin/` ni action de déconnexion.
+  - `/accounts/login/` et `/accounts/logout/` câblés sur `LoginView`/`LogoutView` (POST), redirections `LOGIN_REDIRECT_URL=/prof/` et `LOGOUT_REDIRECT_URL=/`.
+  - `/prof/` protégé par `@login_required` (302 vers `/accounts/login/?next=/prof/` si anonyme) et filtré par `proprietaire=request.user`.
+- **Invariants couverts :** `INV-AUTH-01`, `INV-AUTH-02`.
+- **Validation (exit 0) :**
+  - `uv run pytest qcm/tests/test_securite.py -q` → 10 passed
+  - `uv run ruff check .` → All checks passed!
+  - `uv run pytest -q` → 96 passed
+  - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+- [2026-12-09 00:53:58] [T04] Authentification Professeur & Contrôle d'accès — Validé automatiquement (243.0s).

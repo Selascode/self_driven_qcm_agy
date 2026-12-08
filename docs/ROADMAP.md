@@ -29,7 +29,7 @@ Objectif : poser l'architecture finale dès le départ (incluant `Groupe` et `Qu
 
 Objectif : offrir au professeur une gestion complète hors Django Admin brut, avec isolation stricte par propriétaire.
 
-- [ ] **T04 — Authentification Professeur & Contrôle d'accès**
+- [x] **T04 — Authentification Professeur & Contrôle d'accès**
   - Page d'accueil publique `/` (uniquement « Rejoindre » et « Espace professeur »), vues `/accounts/login/` et `/accounts/logout/`, décorateurs de propriété sur toutes les vues `/prof/...`.
   - *Invariants :* `INV-AUTH-01`, `INV-AUTH-02`.
   - *Oracle :* `qcm/tests/test_securite.py`.

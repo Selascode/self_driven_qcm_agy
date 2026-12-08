@@ -1,0 +1,27 @@
+{% extends "qcm/base.html" %}
+
+{% block titre %}Connexion professeur — QCM en direct{% endblock %}
+
+{% block contenu %}
+<section class="carte" aria-labelledby="titre-login">
+  <h1 id="titre-login">Espace professeur</h1>
+  <p>Connectez-vous pour gérer vos groupes, QCM et séances.</p>
+  <form method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <p class="erreur" role="alert">{{ form.non_field_errors }}</p>
+    {% endif %}
+    <p>
+      <label for="{{ form.username.id_for_label }}">Identifiant</label>
+      {{ form.username }}
+      {{ form.username.errors }}
+    </p>
+    <p>
+      <label for="{{ form.password.id_for_label }}">Mot de passe</label>
+      {{ form.password }}
+      {{ form.password.errors }}
+    </p>
+    <button type="submit" class="bouton bouton--principal">Se connecter</button>
+  </form>
+</section>
+{% endblock %}
