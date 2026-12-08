@@ -45,7 +45,7 @@
     ],
     "description": "Implémenter le CRUD `Groupe` et `Student` dans l'espace professeur (hors `/admin/`), la génération automatique d'identifiant lisible unique sans PIN (`code_etudiant`, ex. `MARIE-DUP33`), ainsi que l'import transactionnel CSV/JSON (`nom`, `prenom`, `identifiant_insa` optionnel, sans écraser les élèves existants) depuis l'interface Web et la commande `manage.py import_participants` (recherche de groupe insensible à la casse `nom__iexact`). Couvrir par `qcm/tests/test_groupes.py` et `qcm/tests/test_import_participants.py`.",
     "test_command": "uv run pytest qcm/tests/test_groupes.py qcm/tests/test_import_participants.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T06",

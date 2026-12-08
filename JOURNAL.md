@@ -133,3 +133,30 @@
   - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
 
 - [2026-12-09 00:53:58] [T04] Authentification Professeur & Contrôle d'accès — Validé automatiquement (243.0s).
+
+## [T05] Gestion des Groupes, Élèves et Imports (Web + CLI) — 2026-12-09
+
+Fichiers créés :
+- `qcm/services/__init__.py`, `qcm/services/participants.py` — génération de `code_etudiant` lisible unique et import transactionnel des participants (déduplication, sans écrasement).
+- `qcm/management/commands/import_participants.py` — commande `manage.py import_participants` (résolution du groupe via `nom__iexact`).
+- `qcm/forms.py` — formulaires `GroupeForm` et `StudentForm` (le propriétaire et le `code_etudiant` sont injectés par la vue).
+- `qcm/tests/test_groupes.py`, `qcm/tests/test_import_participants.py` — couverture CRUD, isolation `proprietaire`, isolation INV-UI-02, codes lisibles uniques et imports CSV/JSON.
+- `templates/qcm/prof/liste_groupes.html`, `form_groupe.html`, `detail_groupe.html`, `form_eleve.html` — templates dédiés (héritage `qcm/base.html`).
+- `static/qcm/app.css`, `static/qcm/prof.css` — feuilles de style locales (aucun framework).
+
+Fichiers modifiés :
+- `qcm/views.py` — CRUD `Groupe`/`Student`, import Web, isolation stricte par `proprietaire` (INV-AUTH-02).
+- `qcm/urls.py` — routes `/prof/groupes/...` hors `/admin/`.
+- `templates/qcm/base.html` — bloc `feuilles` + liens CSS et navigation « Mes groupes ».
+
+Invariants couverts et vérifiés :
+- `INV-AUTH-02` : `@login_required` (redirection 302 anonyme) et contrôle `proprietaire` (403/404 pour un autre professeur) sur toutes les vues groupes/élèves.
+- `INV-UI-02` : parcours 100 % dédiés (`templates/qcm/prof/`, `app.css` + `prof.css`), aucune redirection vers `/admin/`.
+
+Résultats des commandes de validation :
+- `uv run pytest qcm/tests/test_groupes.py qcm/tests/test_import_participants.py -q` → 32 passed
+- `uv run ruff check .` → All checks passed
+- `uv run pytest -q` → 128 passed
+- `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+- [2026-12-09 00:58:42] [T05] Gestion des Groupes, Élèves et Imports (Web + CLI) — Validé automatiquement (284.2s).

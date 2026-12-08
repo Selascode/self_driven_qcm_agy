@@ -1,0 +1,32 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}Mes groupes — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <h1>Mes groupes</h1>
+  <a class="bouton bouton--principal" href="{% url 'creer_groupe' %}">Nouveau groupe</a>
+</div>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+{% endif %}
+
+{% if groupes %}
+  <ul class="liste-groupes">
+    {% for groupe in groupes %}
+      <li class="carte groupe-item">
+        <a class="groupe-item__lien" href="{% url 'detail_groupe' groupe.pk %}">{{ groupe.nom }}</a>
+        <span class="groupe-item__effectif">{{ groupe.students.count }} élève(s)</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="carte">Aucun groupe pour le moment. Créez votre premier groupe.</p>
+{% endif %}
+{% endblock %}

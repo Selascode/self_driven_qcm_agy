@@ -33,7 +33,7 @@ Objectif : offrir au professeur une gestion complète hors Django Admin brut, av
   - Page d'accueil publique `/` (uniquement « Rejoindre » et « Espace professeur »), vues `/accounts/login/` et `/accounts/logout/`, décorateurs de propriété sur toutes les vues `/prof/...`.
   - *Invariants :* `INV-AUTH-01`, `INV-AUTH-02`.
   - *Oracle :* `qcm/tests/test_securite.py`.
-- [ ] **T05 — Gestion des Groupes, Élèves et Imports (Web + CLI)**
+- [x] **T05 — Gestion des Groupes, Élèves et Imports (Web + CLI)**
   - CRUD `Groupe` et `Student` dans l'espace professeur, génération automatique d'identifiant lisible sans PIN (`code_etudiant`, ex. `MARIE-DUP33`).
   - Import transactionnel CSV/JSON (interface Web + commande `manage.py import_participants` avec recherche insensible à la casse `nom__iexact`).
   - *Oracle :* `qcm/tests/test_groupes.py`, `qcm/tests/test_import_participants.py`.

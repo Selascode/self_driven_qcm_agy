@@ -1,0 +1,33 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}{% if eleve %}Modifier un élève{% else %}Ajouter un élève{% endif %} — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+  <a href="{% url 'liste_groupes' %}">Mes groupes</a>
+  <span aria-hidden="true">›</span>
+  <a href="{% url 'detail_groupe' groupe.pk %}">{{ groupe.nom }}</a>
+  <span aria-hidden="true">›</span>
+  <span>{% if eleve %}Modifier{% else %}Ajouter{% endif %}</span>
+</nav>
+
+<h1>{% if eleve %}Modifier un élève{% else %}Ajouter un élève{% endif %}</h1>
+<p class="texte-secondaire">Le code étudiant lisible est généré automatiquement et de façon unique.</p>
+
+<section class="carte">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if form.errors %}
+      <p class="erreur">Veuillez corriger les champs en erreur.</p>
+    {% endif %}
+    <div class="actions">
+      <button type="submit" class="bouton bouton--principal">Enregistrer</button>
+      <a class="bouton" href="{% url 'detail_groupe' groupe.pk %}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

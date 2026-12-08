@@ -1,0 +1,29 @@
+/* Feuille de style globale de l'application (fontes locales, tokens partagés). */
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("Atkinson Hyperlegible");
+}
+
+:root {
+  --fond: #F8FAFC;
+  --surface: #FFFFFF;
+  --bordure: #E2E8F0;
+  --texte: #0F172A;
+  --texte-secondaire: #475569;
+  --accent: #2563EB;
+  --accent-hover: #1D4ED8;
+  --danger: #DC2626;
+  --succes: #16A34A;
+}
+
+body {
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  font-variant-numeric: tabular-nums;
+}
+
+h1 { font-size: 1.75rem; }

@@ -1,0 +1,82 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}{{ groupe.nom }} — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+  <a href="{% url 'liste_groupes' %}">Mes groupes</a>
+  <span aria-hidden="true">›</span>
+  <span>{{ groupe.nom }}</span>
+</nav>
+
+<div class="entete-page">
+  <h1>{{ groupe.nom }}</h1>
+  <div class="actions">
+    <a class="bouton" href="{% url 'modifier_groupe' groupe.pk %}">Renommer</a>
+    <a class="bouton bouton--principal" href="{% url 'ajouter_eleve' groupe.pk %}">Ajouter un élève</a>
+  </div>
+</div>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-import">
+  <h2 id="titre-import">Importer des élèves (CSV ou JSON)</h2>
+  <p class="texte-secondaire">Colonnes attendues : <code>nom</code>, <code>prenom</code>, <code>identifiant_insa</code> (optionnel). Les élèves existants ne sont jamais écrasés.</p>
+  <form method="post" action="{% url 'importer_eleves' groupe.pk %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="fichier" accept=".csv,.json,text/csv,application/json" required>
+    <button type="submit" class="bouton bouton--principal">Importer</button>
+  </form>
+</section>
+
+<section class="carte" aria-labelledby="titre-eleves">
+  <h2 id="titre-eleves">Élèves ({{ students|length }})</h2>
+  {% if students %}
+    <table class="table-eleves">
+      <thead>
+        <tr>
+          <th scope="col">Nom</th>
+          <th scope="col">Prénom</th>
+          <th scope="col">Code étudiant</th>
+          <th scope="col">Identifiant INSA</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for eleve in students %}
+          <tr>
+            <td>{{ eleve.nom }}</td>
+            <td>{{ eleve.prenom }}</td>
+            <td><code>{{ eleve.code_etudiant }}</code></td>
+            <td>{{ eleve.identifiant_insa|default:"—" }}</td>
+            <td class="actions">
+              <a class="bouton bouton--petit" href="{% url 'modifier_eleve' groupe.pk eleve.pk %}">Modifier</a>
+              <form method="post" action="{% url 'supprimer_eleve' groupe.pk eleve.pk %}" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="bouton bouton--danger bouton--petit" onclick="return confirm('Supprimer cet élève ?');">Supprimer</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Aucun élève dans ce groupe pour le moment.</p>
+  {% endif %}
+</section>
+
+<section class="carte zone-danger" aria-labelledby="titre-suppression">
+  <h2 id="titre-suppression">Supprimer ce groupe</h2>
+  <form method="post" action="{% url 'supprimer_groupe' groupe.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="bouton bouton--danger" onclick="return confirm('Supprimer définitivement ce groupe et ses élèves ?');">Supprimer le groupe</button>
+  </form>
+</section>
+{% endblock %}

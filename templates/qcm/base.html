@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titre %}QCM en direct{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'qcm/app.css' %}">
   <style>
     :root {
       --fond: #F8FAFC;
@@ -62,6 +63,7 @@
     .erreur { color: #DC2626; }
   </style>
   {% block styles %}{% endblock %}
+  {% block feuilles %}{% endblock %}
 </head>
 <body>
   <header>
@@ -69,6 +71,7 @@
     <nav>
       {% if user.is_authenticated %}
         <a href="/prof/">Mon espace</a>
+        <a href="{% url 'liste_groupes' %}">Mes groupes</a>
         <form method="post" action="/accounts/logout/" style="display:inline">
           {% csrf_token %}
           <button type="submit" class="bouton">Déconnexion</button>

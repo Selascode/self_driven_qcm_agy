@@ -1,0 +1,30 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}{% if groupe %}Modifier « {{ groupe.nom }} »{% else %}Nouveau groupe{% endif %} — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+  <a href="{% url 'liste_groupes' %}">Mes groupes</a>
+  <span aria-hidden="true">›</span>
+  <span>{% if groupe %}{{ groupe.nom }}{% else %}Nouveau groupe{% endif %}</span>
+</nav>
+
+<h1>{% if groupe %}Modifier le groupe{% else %}Nouveau groupe{% endif %}</h1>
+
+<section class="carte">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if form.errors %}
+      <p class="erreur">Veuillez corriger les champs en erreur.</p>
+    {% endif %}
+    <div class="actions">
+      <button type="submit" class="bouton bouton--principal">Enregistrer</button>
+      <a class="bouton" href="{% if groupe %}{% url 'detail_groupe' groupe.pk %}{% else %}{% url 'liste_groupes' %}{% endif %}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

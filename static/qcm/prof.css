@@ -1,0 +1,80 @@
+/* Feuille de style dédiée à l'espace professeur (INV-UI-02). */
+:root {
+  --danger: #DC2626;
+  --succes: #16A34A;
+  --succes-fond: #DCFCE7;
+}
+
+.entete-page {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.fil {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--texte-secondaire);
+  margin-bottom: 8px;
+}
+
+.fil a { color: var(--accent); }
+
+.actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.bouton--petit { padding: 8px 14px; font-size: 0.9rem; }
+
+.bouton--danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.bouton--danger:hover { background: #B91C1C; }
+
+form.inline { display: inline; }
+
+.messages { list-style: none; padding: 0; margin: 0 0 16px; }
+
+.message {
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--bordure);
+  background: var(--surface);
+  margin-bottom: 8px;
+}
+.message--success { border-color: var(--succes); background: var(--succes-fond); }
+.message--error { border-color: var(--danger); background: #FEF2F2; color: #991B1B; }
+
+.liste-groupes { list-style: none; padding: 0; margin: 0; }
+
+.groupe-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.groupe-item__lien { font-size: 1.15rem; font-weight: 700; color: var(--texte); }
+.groupe-item__effectif { color: var(--texte-secondaire); }
+
+.texte-secondaire { color: var(--texte-secondaire); }
+
+.table-eleves {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.table-eleves th,
+.table-eleves td {
+  text-align: left;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--bordure);
+  vertical-align: middle;
+}
+
+.zone-danger { border-color: #FECACA; }
+
+@media (max-width: 720px) {
+  .table-eleves { display: block; overflow-x: auto; }
+}
