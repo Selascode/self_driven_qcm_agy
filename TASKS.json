@@ -13,7 +13,7 @@
     "invariants": [],
     "description": "Implémenter dans `qcm/models.py` et migrer les 10 entités de `docs/SPEC.md` §3 : `Groupe`, `Student` (`code_etudiant` unique sans PIN, `identifiant_insa` optionnel), `QuestionSet`, `Question` (`enonce`, `image` optionnel, `type_question` UNIQUE|MULTIPLE, `facteur_penalite` Decimal défaut 0.5), `Choice` (`ordre` 0..5, validation 2 à 6 choix et >= 1 `est_correct=True`), `Quiz` + `QuizQuestion` (`ordre`), `Session` (`code_session` 6 chars unique, `statut` ATTENTE|EN_COURS|PAUSE|TERMINEE, `etape_courante_index`, `duree_etape_sec` défaut 30, `ends_at`, `remaining_seconds_on_pause`), `Step` (1 à 4 questions ordonnées), `Participant` (`unique_together=('session','student')`, `couleur_base_index`, `cookie_appareil`, `connecte`, `derniere_activite`), `Answer` (`unique_together=('participant','step','question')`, `choix_selectionnes`, `id_client` unique, `source` APPLI|PAPIER, `soumis_at`). Couvrir par `qcm/tests/test_modeles.py`.",
     "test_command": "uv run pytest qcm/tests/test_modeles.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T03",

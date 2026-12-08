@@ -79,3 +79,19 @@
   - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
 
 - [2026-12-09 00:44:04] [T01] Initialisation Django & Outillage — Validé automatiquement (169.0s).
+
+### T02 — Modèle de données canonique (`qcm/models.py`) (2026-12-09)
+
+- **Fichiers créés :**
+  - `qcm/models.py` (10 entités canoniques SPEC.md §3 + tables de liaison ordonnées `QuizQuestion` et `StepQuestion`)
+  - `qcm/migrations/0001_initial.py`
+  - `qcm/tests/test_modeles.py`
+- **Entités & contraintes :** `Groupe`, `Student` (`code_etudiant` unique, `identifiant_insa` nullable/blank), `QuestionSet`, `Question` (`type_question` UNIQUE|MULTIPLE, `facteur_penalite` Decimal défaut `0.5`, `image` optionnel), `Choice` (`ordre` 0..5 unique par question, `clean` 2–6 choix et ≥ 1 `est_correct=True`), `Quiz`, `QuizQuestion` (unique `quiz`/`question`, ordre), `Session` (`code_session` 6 chars `^[A-Z0-9]{6}$` unique, `statut` ATTENTE|EN_COURS|PAUSE|TERMINEE, `etape_courante_index`, `duree_etape_sec=30`, `ends_at`, `remaining_seconds_on_pause`), `Step` (unique `session`/`index`, `clean` 1–4 questions), `StepQuestion`, `Participant` (unique `session`/`student`, `couleur_base_index`, `cookie_appareil`, `connecte`, `derniere_activite`), `Answer` (unique `participant`/`step`/`question`, `choix_selectionnes` JSON, `id_client` unique, `source` APPLI|PAPIER, `soumis_at`).
+- **Invariants couverts :** aucun invariant spécifique (`T02.invariants = []`).
+- **Validation (exit 0) :**
+  - `uv run pytest qcm/tests/test_modeles.py -q` → 31 passed
+  - `uv run ruff check .` → All checks passed!
+  - `uv run pytest -q` → 36 passed
+  - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+- [2026-12-09 00:47:46] [T02] Modèle de données canonique (qcm/models.py) — Validé automatiquement (222.0s).

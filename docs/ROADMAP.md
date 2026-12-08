@@ -15,7 +15,7 @@ Objectif : poser l'architecture finale dès le départ (incluant `Groupe` et `Qu
 - [ ] **T01 — Initialisation Django & Outillage**
   - Structure `config/` et `qcm/`, SQLite en mode WAL, configuration `pyproject.toml` (`ruff`, `pytest-django`), vérification `makemigrations --check`.
   - *Oracle :* `uv run pytest -q` et `uv run ruff check .` retournent `0`.
-- [ ] **T02 — Modèle de données canonique (`qcm/models.py`)**
+- [x] **T02 — Modèle de données canonique (`qcm/models.py`)**
   - Implémentation des 10 entités de `SPEC.md` §3 (`Groupe`, `Student`, `QuestionSet`, `Question`, `Choice`, `Quiz`, `QuizQuestion`, `Session`, `Step`, `Participant`, `Answer`) avec contraintes d'intégrité (`unique_together`, 2 à 6 choix, `identifiant_insa` optionnel, `source` APPLI/PAPIER).
   - *Oracle :* `qcm/tests/test_modeles.py`.
 - [ ] **T03 — Fonctions pures : Couleurs, Symboles et Notation**
