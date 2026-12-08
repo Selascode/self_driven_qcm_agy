@@ -23,7 +23,7 @@
     ],
     "description": "Implémenter `qcm/couleurs.py` (palette canonique 0..3 : Bleu `#1D4ED8` `●`, Rouge `#B91C1C` `▲`, Vert `#15803D` `■`, Jaune/Or `#B45309` `◆` et libellés textuels) et `qcm/notation.py` (fonctions pures sans dépendance HTTP : `UNIQUE` +1/0/-penalité, `MULTIPLE` 0 abstention / -penalité si choix faux / +|S|/|C| sinon, note finale >= 0 et conversion sur `/20`). Couvrir par `qcm/tests/test_couleurs.py` et `qcm/tests/test_notation.py`.",
     "test_command": "uv run pytest qcm/tests/test_couleurs.py qcm/tests/test_notation.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T04",

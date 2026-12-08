@@ -95,3 +95,19 @@
   - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
 
 - [2026-12-09 00:47:46] [T02] Modèle de données canonique (qcm/models.py) — Validé automatiquement (222.0s).
+
+### T03 — Fonctions pures : Couleurs, Symboles et Notation (2026-12-09)
+
+- **Fichiers créés :**
+  - `qcm/couleurs.py` — palette canonique `PALETTE` (0..3) : Bleu `#1D4ED8` `●`, Rouge `#B91C1C` `▲`, Vert `#15803D` `■`, Jaune/Or `#B45309` `◆`, avec `Couleur` (frozen dataclass), `couleur`, `couleur_hex`, `symbole`, `libelle`, `aria_label`, `index_valide`, `NB_COULEURS`.
+  - `qcm/notation.py` — fonctions pures sans dépendance HTTP : `score_unique` (+1.0 exact / 0.0 abstention / -pénalité), `score_multiple` (0.0 abstention / -pénalité si choix faux / +|S|/|C| sinon), `score_question` (aiguillage), `note_finale` (somme bornée à ≥ 0) et `note_sur_20` (conversion proportionnelle).
+  - `qcm/tests/test_couleurs.py` — oracle palette, symboles distincts et libellés `aria_label`.
+  - `qcm/tests/test_notation.py` — oracle des trois branches `UNIQUE`, des trois branches `MULTIPLE`, de l'aiguillage et des conversions `/20`.
+- **Invariants vérifiés :** `INV-UI-04` (chaque couleur doublée par un symbole distinct et un libellé textuel accessible).
+- **Validation (exit 0) :**
+  - `uv run pytest qcm/tests/test_couleurs.py qcm/tests/test_notation.py -q` → 50 passed
+  - `uv run ruff check .` → All checks passed!
+  - `uv run pytest -q` → 86 passed
+  - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+- [2026-12-09 00:49:55] [T03] Fonctions pures : Couleurs, Symboles et Notation — Validé automatiquement (128.8s).
