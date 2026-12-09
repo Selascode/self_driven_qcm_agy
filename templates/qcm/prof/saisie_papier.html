@@ -1,0 +1,104 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}Saisie papier — séance {{ seance.code_session }}{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+  <a href="{% url 'espace_professeur' %}">Tableau de bord</a>
+  <span aria-hidden="true">›</span>
+  <a href="{% url 'pilotage_seance' seance.code_session %}">Séance {{ seance.code_session }}</a>
+  <span aria-hidden="true">›</span>
+  <span>Saisie papier</span>
+</nav>
+
+<div class="entete-page">
+  <div>
+    <h1>Saisie papier — séance {{ seance.code_session }}</h1>
+    <p class="texte-secondaire">
+      {{ seance.quiz.titre }} — {{ seance.groupe.nom }}
+    </p>
+  </div>
+  <div class="actions">
+    <a class="bouton" href="{% url 'feuille_reponse' seance.code_session %}">Feuille imprimable</a>
+    <a class="bouton" href="{% url 'resultats_seance' seance.code_session %}">Résultats</a>
+  </div>
+</div>
+
+<section class="carte zone-information" aria-labelledby="titre-regle">
+  <h2 id="titre-regle">Règle de fusion</h2>
+  <p>
+    Une réponse enregistrée depuis l'application n'est <strong>jamais</strong>
+    écrasée par une saisie papier. L'application prime toujours
+    (<code>INV-PAP-01</code>).
+  </p>
+</section>
+
+<section class="carte" aria-labelledby="titre-formulaire">
+  <h2 id="titre-formulaire">Nouvelle saisie</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="erreur" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <p>
+      <label for="{{ form.participant.id_for_label }}">{{ form.participant.label }}</label>
+      {{ form.participant }}
+      {% for error in form.participant.errors %}<span class="erreur" role="alert">{{ error }}</span>{% endfor %}
+    </p>
+    <p>
+      <label for="{{ form.question.id_for_label }}">{{ form.question.label }}</label>
+      {{ form.question }}
+      {% for error in form.question.errors %}<span class="erreur" role="alert">{{ error }}</span>{% endfor %}
+    </p>
+    <fieldset class="carte-inline">
+      <legend>{{ form.choix.label }} (une ou plusieurs lettres)</legend>
+      {{ form.choix }}
+      {% for error in form.choix.errors %}<span class="erreur" role="alert">{{ error }}</span>{% endfor %}
+    </fieldset>
+    <div class="actions">
+      <button type="submit" class="bouton bouton--principal">Enregistrer la réponse papier</button>
+    </div>
+  </form>
+</section>
+
+<section class="carte" aria-labelledby="titre-saisies">
+  <h2 id="titre-saisies">Réponses existantes</h2>
+  {% if answers %}
+    <div class="table-defilante">
+      <table class="table-resultats">
+        <thead>
+          <tr>
+            <th scope="col">Élève</th>
+            <th scope="col">Code étudiant</th>
+            <th scope="col">Question</th>
+            <th scope="col">Sélection</th>
+            <th scope="col">Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for answer in answers %}
+            <tr>
+              <td>{{ answer.participant.student.prenom }} {{ answer.participant.student.nom }}</td>
+              <td><code>{{ answer.participant.student.code_etudiant }}</code></td>
+              <td><span class="question-courte">{{ answer.question.enonce }}</span></td>
+              <td>
+                {% for lettre in answer.choix_selectionnes %}{{ lettre }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+              </td>
+              <td>
+                <span class="badge {% if answer.source == 'APPLI' %}badge--en_cours{% else %}badge--attente{% endif %}">
+                  {{ answer.get_source_display }}
+                </span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="texte-secondaire">Aucune réponse enregistrée pour le moment.</p>
+  {% endif %}
+</section>
+{% endblock %}

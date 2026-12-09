@@ -119,6 +119,16 @@ urlpatterns = [
         name="export_resultats_csv",
     ),
     path(
+        "prof/seance/<str:code_session>/feuille/",
+        views.feuille_reponse,
+        name="feuille_reponse",
+    ),
+    path(
+        "prof/seance/<str:code_session>/papier/",
+        views.saisie_papier,
+        name="saisie_papier",
+    ),
+    path(
         "prof/seance/<str:code_session>/participants/<int:participant_pk>/reinitialiser/",
         views.reinitialiser_participant,
         name="reinitialiser_participant",

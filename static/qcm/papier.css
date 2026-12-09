@@ -1,0 +1,147 @@
+/* Mode papier — feuille de réponse imprimable (`T17`, `INV-PAP-01`). */
+
+.feuille-eleve {
+  page-break-inside: avoid;
+  break-inside: avoid;
+  margin-bottom: 18px;
+}
+
+.feuille-eleve__entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--texte);
+}
+
+.feuille-eleve__entete h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.feuille-eleve__identifiants {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.liste-questions-papier {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: question-papier;
+}
+
+.question-papier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.question-papier:last-child {
+  border-bottom: 0;
+}
+
+.question-papier__texte {
+  display: flex;
+  gap: 8px;
+  line-height: 1.35;
+}
+
+.question-papier__numero {
+  flex: 0 0 auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cases-papier {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.case-papier {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-papier__carre {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--texte);
+  border-radius: 2px;
+  background: #FFFFFF;
+}
+
+.case-papier__lettre {
+  font-size: 0.9rem;
+}
+
+.consigne-papier {
+  color: var(--texte-secondaire);
+  margin-bottom: 18px;
+}
+
+.zone-information {
+  border-color: #93C5FD;
+  background: #EFF6FF;
+}
+
+/* --- Impression ---------------------------------------------------------- */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body.page-feuille {
+    background: #FFFFFF;
+    color: #000000;
+  }
+
+  .no-print,
+  .barre-nav,
+  .lien-evitement,
+  .messages {
+    display: none !important;
+  }
+
+  main.contenu {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .carte.feuille-eleve {
+    border: 1px solid #000000;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 10mm;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .carte.feuille-eleve:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .case-papier__carre {
+    border-color: #000000;
+  }
+
+  .question-papier {
+    border-bottom-color: #999999;
+  }
+}

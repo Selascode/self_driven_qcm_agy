@@ -1,0 +1,71 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}Feuille de réponse — séance {{ seance.code_session }}{% endblock %}
+
+{% block classe_body %}page-feuille{% endblock %}
+
+{% block feuilles %}
+<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">
+<link rel="stylesheet" href="{% static 'qcm/papier.css' %}">
+{% endblock %}
+
+{% block contenu %}
+<div class="entete-page no-print">
+  <div>
+    <h1>Feuille de réponse — séance {{ seance.code_session }}</h1>
+    <p class="texte-secondaire">
+      {{ seance.quiz.titre }} — {{ seance.groupe.nom }}
+    </p>
+  </div>
+  <div class="actions">
+    <a class="bouton" href="{% url 'pilotage_seance' seance.code_session %}">Pilotage</a>
+    <a class="bouton" href="{% url 'saisie_papier' seance.code_session %}">Saisie manuelle</a>
+    <button type="button" class="bouton bouton--principal" onclick="window.print();">Imprimer</button>
+  </div>
+</div>
+
+<p class="consigne-papier no-print">
+  Une feuille par élève. Cochez la ou les lettres correspondant aux réponses
+  reportées depuis l'application, puis saisissez-les dans l'espace professeur.
+</p>
+
+{% if participants %}
+  {% for participant in participants %}
+    <section class="carte feuille-eleve" aria-labelledby="eleve-{{ participant.pk }}">
+      <header class="feuille-eleve__entete">
+        <h2 id="eleve-{{ participant.pk }}">
+          {{ participant.student.prenom }} {{ participant.student.nom }}
+        </h2>
+        <p class="feuille-eleve__identifiants">
+          Code étudiant : <strong>{{ participant.student.code_etudiant }}</strong>
+          — INSA : <strong>{{ participant.student.identifiant_insa|default:"—" }}</strong>
+        </p>
+      </header>
+
+      <ol class="liste-questions-papier">
+        {% for question in questions %}
+          <li class="question-papier">
+            <div class="question-papier__texte">
+              <span class="question-papier__numero">Q{{ forloop.counter }}.</span>
+              <span>{{ question.enonce }}</span>
+            </div>
+            <div class="cases-papier" role="group" aria-label="Cases de réponse pour la question {{ forloop.counter }}">
+              {% for lettre in "ABCDEF" %}
+                {% if forloop.counter0 < question.choices.count %}
+                  <span class="case-papier">
+                    <span class="case-papier__carre" aria-hidden="true"></span>
+                    <span class="case-papier__lettre">{{ lettre }}</span>
+                  </span>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endfor %}
+{% else %}
+  <p class="carte">Aucun participant dans cette séance.</p>
+{% endif %}
+{% endblock %}

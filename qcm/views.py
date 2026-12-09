@@ -16,6 +16,7 @@ from qcm.couleurs import couleur as couleur_canonique
 from qcm.exports import exporter_resultats, nom_fichier
 from qcm.forms import (
     GroupeForm,
+    PapierForm,
     QuestionForm,
     QuestionSetForm,
     QuizCompositionForm,
@@ -25,6 +26,7 @@ from qcm.forms import (
     StudentForm,
 )
 from qcm.models import Answer, Groupe, Question, QuestionSet, Quiz, Session, Student
+from qcm.papier import enregistrer_reponse_papier
 from qcm.resultats import resultats_seance as calculer_resultats
 from qcm.securite import objet_du_proprietaire_ou_404
 from qcm.services import (
@@ -870,3 +872,72 @@ def export_resultats_csv(request, code_session):
     )
     response["Content-Disposition"] = f'attachment; filename="{nom_fichier(session)}"'
     return response
+
+
+# --- Mode papier : feuille imprimable et saisie manuelle (T17) ----------------
+
+
+@login_required
+def feuille_reponse(request, code_session):
+    """Feuille de réponse imprimable, une section par élève."""
+    session = _seance_du_professeur(request, code_session)
+    questions = [
+        liaison.question
+        for liaison in session.quiz.quiz_questions.select_related("question").order_by(
+            "ordre", "pk"
+        )
+    ]
+    participants = session.participants.select_related("student").order_by(
+        "student__nom", "student__prenom"
+    )
+    return render(
+        request,
+        "qcm/prof/feuille_reponse.html",
+        {
+            "seance": session,
+            "questions": questions,
+            "participants": participants,
+        },
+    )
+
+
+@login_required
+def saisie_papier(request, code_session):
+    """Saisie manuelle des réponses papier (`source='PAPIER'`, `INV-PAP-01`)."""
+    session = _seance_du_professeur(request, code_session)
+    if request.method == "POST":
+        form = PapierForm(request.POST, session=session)
+        if form.is_valid():
+            try:
+                resultat = enregistrer_reponse_papier(
+                    form.cleaned_data["participant"],
+                    form.cleaned_data["question"],
+                    form.cleaned_data["choix"],
+                )
+            except ErreurReponse as exc:
+                messages.error(request, exc.message)
+            else:
+                if resultat.ignoree_application:
+                    messages.warning(
+                        request,
+                        "Une réponse application existe déjà pour cet élève et "
+                        "cette question : elle n'a pas été écrasée (INV-PAP-01).",
+                    )
+                elif resultat.creee:
+                    messages.success(request, "Réponse papier enregistrée.")
+                else:
+                    messages.success(request, "Réponse papier mise à jour.")
+                return redirect("saisie_papier", code_session=session.code_session)
+    else:
+        form = PapierForm(session=session)
+
+    answers = (
+        Answer.objects.filter(participant__session=session)
+        .select_related("participant__student", "question")
+        .order_by("participant__student__nom", "question__pk")
+    )
+    return render(
+        request,
+        "qcm/prof/saisie_papier.html",
+        {"seance": session, "form": form, "answers": answers},
+    )

@@ -5,6 +5,7 @@ from django import forms
 from qcm.models import (
     CODE_SESSION_VALIDATOR,
     Groupe,
+    Participant,
     Question,
     QuestionSet,
     Quiz,
@@ -298,3 +299,68 @@ class SessionForm(forms.Form):
         else:
             self.fields["quiz"].queryset = Quiz.objects.none()
             self.fields["groupe"].queryset = Groupe.objects.none()
+
+
+class ParticipantChoiceField(forms.ModelChoiceField):
+    """Choix d'un participant affiché avec l'identité de l'élève."""
+
+    def label_from_instance(self, obj):
+        return f"{obj.student.prenom} {obj.student.nom} ({obj.student.code_etudiant})"
+
+
+class PapierForm(forms.Form):
+    """Saisie manuelle d'une réponse papier (`source='PAPIER'`)."""
+
+    participant = ParticipantChoiceField(
+        label="Élève",
+        queryset=Participant.objects.none(),
+        empty_label="Choisir un élève",
+    )
+    question = forms.ModelChoiceField(
+        label="Question",
+        queryset=Question.objects.none(),
+        empty_label="Choisir une question",
+    )
+    choix = forms.MultipleChoiceField(
+        label="Réponses cochées",
+        choices=[(lettre, lettre) for lettre in "ABCDEF"],
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+    )
+
+    def __init__(self, *args, session=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if session is None:
+            self.fields["participant"].queryset = Participant.objects.none()
+            self.fields["question"].queryset = Question.objects.none()
+            return
+        self.fields["participant"].queryset = (
+            session.participants.select_related("student").order_by(
+                "student__nom", "student__prenom"
+            )
+        )
+        questions = [
+            liaison.question
+            for liaison in session.quiz.quiz_questions.select_related(
+                "question"
+            ).order_by("ordre", "pk")
+        ]
+        self.fields["question"].queryset = Question.objects.filter(
+            pk__in=[question.pk for question in questions]
+        ).order_by("pk")
+        # Conserve l'ordre de composition dans le libellé.
+        self._ordre_questions = {question.pk: rang for rang, question in enumerate(questions)}
+
+    def clean(self):
+        cleaned = super().clean()
+        question = cleaned.get("question")
+        choix = cleaned.get("choix") or []
+        if question is not None:
+            lettres_valides = {
+                chr(ord("A") + choice.ordre) for choice in question.choices.all()
+            }
+            if any(lettre not in lettres_valides for lettre in choix):
+                raise forms.ValidationError(
+                    "Un choix sélectionné n'existe pas pour cette question."
+                )
+        return cleaned

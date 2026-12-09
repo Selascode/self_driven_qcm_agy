@@ -177,7 +177,7 @@
     ],
     "description": "Implémenter la feuille de réponse imprimable (HTML print ou PDF) listant questions et cases `A..F` par élève (`identifiant_insa` / `code_etudiant`) et le formulaire professeur de saisie manuelle (`source='PAPIER'`). Garantir la règle de fusion stricte (`INV-PAP-01`) : une réponse existante `source='APPLI'` pour `(participant, question)` n'est jamais écrasée par une saisie `PAPIER`. Couvrir par `qcm/tests/test_saisie_papier.py`.",
     "test_command": "uv run pytest qcm/tests/test_saisie_papier.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T18",

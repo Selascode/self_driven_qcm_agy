@@ -22,6 +22,7 @@
       <a class="bouton" href="{% url 'participants_seance' seance.code_session %}">Participants</a>
       <a class="bouton" href="{% url 'tableau_seance' seance.code_session %}">Tableau</a>
       <a class="bouton" href="{% url 'resultats_seance' seance.code_session %}">Résultats</a>
+      <a class="bouton" href="{% url 'saisie_papier' seance.code_session %}">Papier</a>
       <span class="badge badge--{{ seance.statut|lower }}">{{ seance.get_statut_display }}</span>
     </div>
   </div>

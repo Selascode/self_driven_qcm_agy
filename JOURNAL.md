@@ -388,3 +388,30 @@ Résultats des commandes de validation (exit 0) :
 - `uv run ruff check .` → All checks passed!
 - `uv run pytest -q` → 474 passed
 - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+## [T17] Mode Papier (Feuille imprimable, Saisie et Fusion) — 2026-12-09
+
+Fichiers créés :
+- `qcm/papier.py` — `enregistrer_reponse_papier` et `ResultatPapier` : création `source='PAPIER'`, correction d'une saisie papier, refus d'écrasement d'une réponse `APPLI` (`INV-PAP-01`), normalisation des choix.
+- `templates/qcm/prof/feuille_reponse.html` — feuille A4 imprimable, une section par élève avec code étudiant, INSA, questions et cases `A..F`.
+- `templates/qcm/prof/saisie_papier.html` — formulaire de saisie manuelle, rappel de la règle de fusion et table des réponses existantes avec leur source.
+- `static/qcm/papier.css` — mise en page écran + `@media print` (`@page A4`, sauts de page, masquage navigation).
+- `qcm/tests/test_saisie_papier.py` — 19 tests : service, fusion stricte, feuille, formulaire, isolation.
+
+Fichiers modifiés :
+- `qcm/forms.py` — `ParticipantChoiceField` et `PapierForm` (participants et questions limités à la séance, validation des lettres).
+- `qcm/views.py` — `feuille_reponse` et `saisie_papier` (messages succès/avertissement `INV-PAP-01`).
+- `qcm/urls.py` — routes `.../feuille/` et `.../papier/`.
+- `templates/qcm/prof/pilotage.html` — lien « Papier ».
+- `TASKS.json`, `docs/ROADMAP.md`.
+
+Invariants couverts et vérifiés :
+- `INV-PAP-01` : une réponse `APPLI` existante n'est jamais modifiée par une saisie papier (service et vue testés, sélection et source inchangées).
+- `INV-AUTH-02` : feuille et saisie protégées par session et `proprietaire` (302 anonyme, 404 autre professeur).
+- `INV-UI-02` : pages métier dédiées, aucun `/admin/`.
+
+Résultats des commandes de validation (exit 0) :
+- `uv run pytest qcm/tests/test_saisie_papier.py -q` → 19 passed
+- `uv run ruff check .` → All checks passed!
+- `uv run pytest -q` → 493 passed
+- `uv run python manage.py makemigrations --check --dry-run` → No changes detected
