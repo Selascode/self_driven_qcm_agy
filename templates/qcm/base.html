@@ -72,6 +72,8 @@
       {% if user.is_authenticated %}
         <a href="/prof/">Mon espace</a>
         <a href="{% url 'liste_groupes' %}">Mes groupes</a>
+        <a href="{% url 'liste_banques' %}">Mes banques</a>
+        <a href="{% url 'liste_quiz' %}">Mes QCM</a>
         <form method="post" action="/accounts/logout/" style="display:inline">
           {% csrf_token %}
           <button type="submit" class="bouton">Déconnexion</button>

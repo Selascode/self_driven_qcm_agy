@@ -1,0 +1,37 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}Mes banques de questions — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <h1>Mes banques de questions</h1>
+  <div class="actions">
+    <a class="bouton bouton--principal" href="{% url 'creer_banque' %}">Nouvelle banque</a>
+  </div>
+</div>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-liste">
+  <h2 id="titre-liste">Banques ({{ banques|length }})</h2>
+  {% if banques %}
+    <ul class="liste-groupes">
+      {% for banque in banques %}
+        <li class="groupe-item">
+          <a class="groupe-item__lien" href="{% url 'detail_banque' banque.pk %}">{{ banque.titre }}</a>
+          <span class="groupe-item__effectif">{{ banque.questions.count }} question(s)</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Aucune banque pour le moment.</p>
+  {% endif %}
+</section>
+{% endblock %}

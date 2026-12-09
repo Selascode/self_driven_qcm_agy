@@ -1,0 +1,30 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}{% if quiz %}Modifier « {{ quiz.titre }} »{% else %}Nouveau QCM{% endif %} — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+  <a href="{% url 'liste_quiz' %}">Mes QCM</a>
+  <span aria-hidden="true">›</span>
+  <span>{% if quiz %}{{ quiz.titre }}{% else %}Nouveau QCM{% endif %}</span>
+</nav>
+
+<h1>{% if quiz %}Modifier le QCM{% else %}Nouveau QCM{% endif %}</h1>
+
+<section class="carte">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if form.errors %}
+      <p class="erreur">Veuillez corriger les champs en erreur.</p>
+    {% endif %}
+    <div class="actions">
+      <button type="submit" class="bouton bouton--principal">Enregistrer</button>
+      <a class="bouton" href="{% if quiz %}{% url 'detail_quiz' quiz.pk %}{% else %}{% url 'liste_quiz' %}{% endif %}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

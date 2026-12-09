@@ -21,22 +21,28 @@
   <h2 id="titre-banques">Mes banques de questions</h2>
   {% if question_sets %}
     <ul>
-      {% for banque in question_sets %}<li>{{ banque.titre }}</li>{% endfor %}
+      {% for banque in question_sets %}
+        <li><a href="{% url 'detail_banque' banque.pk %}">{{ banque.titre }}</a></li>
+      {% endfor %}
     </ul>
   {% else %}
     <p>Aucune banque pour le moment.</p>
   {% endif %}
+  <a class="bouton bouton--petit" href="{% url 'liste_banques' %}">Gérer mes banques</a>
 </section>
 
 <section class="carte" aria-labelledby="titre-quiz">
   <h2 id="titre-quiz">Mes QCM</h2>
   {% if quiz %}
     <ul>
-      {% for item in quiz %}<li>{{ item.titre }}</li>{% endfor %}
+      {% for item in quiz %}
+        <li><a href="{% url 'detail_quiz' item.pk %}">{{ item.titre }}</a></li>
+      {% endfor %}
     </ul>
   {% else %}
     <p>Aucun QCM pour le moment.</p>
   {% endif %}
+  <a class="bouton bouton--petit" href="{% url 'liste_quiz' %}">Gérer mes QCM</a>
 </section>
 
 <section class="carte" aria-labelledby="titre-seances">

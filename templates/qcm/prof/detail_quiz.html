@@ -1,0 +1,52 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}{{ quiz.titre }} — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+  <a href="{% url 'liste_quiz' %}">Mes QCM</a>
+  <span aria-hidden="true">›</span>
+  <span>{{ quiz.titre }}</span>
+</nav>
+
+<div class="entete-page">
+  <h1>{{ quiz.titre }}</h1>
+  <div class="actions">
+    <a class="bouton" href="{% url 'modifier_quiz' quiz.pk %}">Renommer</a>
+    <a class="bouton bouton--principal" href="{% url 'composer_quiz' quiz.pk %}">Composer</a>
+  </div>
+</div>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-composition">
+  <h2 id="titre-composition">Composition ({{ questions|length }} question(s))</h2>
+  {% if questions %}
+    <ol class="liste-questions">
+      {% for question in questions %}
+        <li class="question-item">
+          <span class="question-item__enonce">{{ question.enonce }}</span>
+          <span class="badge">{{ question.get_type_question_display }}</span>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p>Ce QCM ne contient encore aucune question.</p>
+  {% endif %}
+</section>
+
+<section class="carte zone-danger" aria-labelledby="titre-suppression">
+  <h2 id="titre-suppression">Supprimer ce QCM</h2>
+  <form method="post" action="{% url 'supprimer_quiz' quiz.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="bouton bouton--danger" onclick="return confirm('Supprimer définitivement ce QCM ?');">Supprimer le QCM</button>
+  </form>
+</section>
+{% endblock %}

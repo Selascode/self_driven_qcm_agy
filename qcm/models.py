@@ -131,6 +131,11 @@ class Choice(models.Model):
     def __str__(self):
         return self.texte
 
+    @property
+    def lettre(self):
+        """Lettre d'affichage `A..F` correspondant à l'ordre (0..5)."""
+        return chr(ord("A") + self.ordre)
+
 
 class Quiz(models.Model):
     """QCM composé de questions ordonnées."""

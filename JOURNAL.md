@@ -160,3 +160,5 @@ Résultats des commandes de validation :
 - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
 
 - [2026-12-09 00:58:42] [T05] Gestion des Groupes, Élèves et Imports (Web + CLI) — Validé automatiquement (284.2s).
+
+- [2026-12-09 01:09:15] [T06] Banque de questions (QuestionSet) et Composition de Quiz — Validé automatiquement (632.9s).

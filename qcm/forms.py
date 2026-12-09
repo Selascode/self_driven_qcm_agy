@@ -1,8 +1,16 @@
-"""Formulaires de l'espace professeur (groupes et élèves)."""
+"""Formulaires de l'espace professeur (groupes, élèves et banque de questions)."""
 
 from django import forms
 
-from qcm.models import Groupe, Student
+from qcm.models import (
+    Groupe,
+    Question,
+    QuestionSet,
+    Quiz,
+    Student,
+)
+
+NB_CHOIX_MAX = 6
 
 
 class GroupeForm(forms.ModelForm):
@@ -46,3 +54,177 @@ class StudentForm(forms.ModelForm):
 
     def clean_identifiant_insa(self):
         return (self.cleaned_data.get("identifiant_insa") or "").strip() or None
+
+
+class QuestionSetForm(forms.ModelForm):
+    """Création/édition d'une banque ; le propriétaire est injecté par la vue."""
+
+    class Meta:
+        model = QuestionSet
+        fields = ["titre"]
+        widgets = {"titre": forms.TextInput(attrs={"placeholder": "Banque PAO 2026"})}
+
+    def clean_titre(self):
+        titre = (self.cleaned_data["titre"] or "").strip()
+        if not titre:
+            raise forms.ValidationError("Le titre de la banque est obligatoire.")
+        return titre
+
+
+class QuestionForm(forms.Form):
+    """Création/édition d'une question avec ses 2 à 6 choix (KaTeX et image)."""
+
+    enonce = forms.CharField(
+        label="Énoncé",
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Énoncé (KaTeX accepté)"}),
+    )
+    image = forms.ImageField(label="Image (optionnel)", required=False)
+    type_question = forms.ChoiceField(
+        label="Type", choices=Question.TypeQuestion.choices, initial=Question.TypeQuestion.UNIQUE
+    )
+    facteur_penalite = forms.DecimalField(
+        label="Facteur de pénalité", min_value=0, max_value=1, initial=0.5, decimal_places=2
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for index in range(NB_CHOIX_MAX):
+            self.fields[f"choix_{index}"] = forms.CharField(
+                label=f"Choix {chr(ord('A') + index)}", required=False
+            )
+            self.fields[f"correct_{index}"] = forms.BooleanField(
+                label=f"Correct {chr(ord('A') + index)}", required=False
+            )
+
+    def choix_saisis(self):
+        """Renvoie la liste ordonnée de `(texte, est_correct)` non vides."""
+        choix = []
+        for index in range(NB_CHOIX_MAX):
+            texte = (self.cleaned_data.get(f"choix_{index}") or "").strip()
+            if not texte:
+                continue
+            choix.append((texte, bool(self.cleaned_data.get(f"correct_{index}"))))
+        return choix
+
+    def lignes_choix(self):
+        """Paires de champs `(texte, correct)` prêtes à l'affichage du template."""
+        lignes = []
+        for index in range(NB_CHOIX_MAX):
+            lignes.append(
+                {
+                    "lettre": chr(ord("A") + index),
+                    "texte": self[f"choix_{index}"],
+                    "correct": self[f"correct_{index}"],
+                }
+            )
+        return lignes
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.errors:
+            return cleaned
+        choix = self.choix_saisis()
+        if not 2 <= len(choix) <= NB_CHOIX_MAX:
+            raise forms.ValidationError("Une question doit comporter entre 2 et 6 choix.")
+        if not any(correct for _, correct in choix):
+            raise forms.ValidationError("Une question doit comporter au moins un choix correct.")
+        return cleaned
+
+    @classmethod
+    def depuis_instance(cls, question):
+        """Construit un formulaire prérempli à partir d'une question existante."""
+        choix = list(question.choices.order_by("ordre", "pk"))
+        data = {
+            "enonce": question.enonce,
+            "type_question": question.type_question,
+            "facteur_penalite": question.facteur_penalite,
+        }
+        for index, item in enumerate(choix[:NB_CHOIX_MAX]):
+            data[f"choix_{index}"] = item.texte
+            data[f"correct_{index}"] = item.est_correct
+        return cls(initial=data)
+
+
+class QuizForm(forms.ModelForm):
+    """Création/édition d'un QCM (titre uniquement, la composition est séparée)."""
+
+    class Meta:
+        model = Quiz
+        fields = ["titre"]
+        widgets = {"titre": forms.TextInput(attrs={"placeholder": "QCM PAO 2026"})}
+
+    def clean_titre(self):
+        titre = (self.cleaned_data["titre"] or "").strip()
+        if not titre:
+            raise forms.ValidationError("Le titre du QCM est obligatoire.")
+        return titre
+
+
+class QuizCompositionForm(forms.Form):
+    """Sélection ordonnée de questions (chaque ligne porte son rang explicite)."""
+
+    questions = forms.ModelMultipleChoiceField(
+        label="Questions",
+        queryset=Question.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+        error_messages={
+            "required": "Sélectionnez au moins une question.",
+        },
+    )
+
+    def __init__(self, *args, proprietaire=None, quiz=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        queryset = Question.objects.select_related("question_set").order_by(
+            "question_set__titre", "question_set_id", "pk"
+        )
+        if proprietaire is not None:
+            queryset = queryset.filter(question_set__proprietaire=proprietaire)
+        self.fields["questions"].queryset = queryset
+        self.questions_disponibles = list(queryset)
+        self._ordres_initiaux = {}
+        if quiz is not None:
+            self._ordres_initiaux = {
+                liaison.question_id: liaison.ordre
+                for liaison in quiz.quiz_questions.all()
+            }
+        for index, question in enumerate(self.questions_disponibles, start=1):
+            self.fields[f"ordre_{question.pk}"] = forms.IntegerField(
+                required=False,
+                min_value=0,
+                initial=self._ordres_initiaux.get(question.pk, index),
+                widget=forms.NumberInput(attrs={"min": 0, "class": "champ-ordre"}),
+            )
+
+    def lignes(self):
+        """Lignes du template : question, case à cocher et rang éditable."""
+        return [
+            {
+                "question": question,
+                "selectionnee": question.pk in self._ordres_initiaux,
+                "case": self["questions"][index],
+                "rang": self[f"ordre_{question.pk}"],
+            }
+            for index, question in enumerate(self.questions_disponibles)
+        ]
+
+    def clean(self):
+        """Ordonne les questions retenues selon le rang saisi par le professeur.
+
+        L'ordonnancement est réalisé dans `clean()` (et non `clean_questions`)
+        car les champs `ordre_<pk>` ne sont nettoyés qu'après `questions`.
+        """
+        cleaned = super().clean()
+        questions = cleaned.get("questions")
+        if questions is None:
+            return cleaned
+        questions = list(questions)
+        rang_par_defaut = {question.pk: index for index, question in enumerate(questions)}
+
+        def cle(question):
+            rang = cleaned.get(f"ordre_{question.pk}")
+            if rang is None:
+                rang = rang_par_defaut[question.pk]
+            return (rang, rang_par_defaut[question.pk])
+
+        cleaned["questions"] = sorted(questions, key=cle)
+        return cleaned

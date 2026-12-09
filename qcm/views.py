@@ -3,13 +3,27 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
+from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from qcm.forms import GroupeForm, StudentForm
-from qcm.models import Groupe, QuestionSet, Quiz, Session, Student
+from qcm.forms import (
+    GroupeForm,
+    QuestionForm,
+    QuestionSetForm,
+    QuizCompositionForm,
+    QuizForm,
+    StudentForm,
+)
+from qcm.models import Groupe, Question, QuestionSet, Quiz, Session, Student
 from qcm.securite import objet_du_proprietaire_ou_404
-from qcm.services import generer_code_etudiant, importer_participants
+from qcm.services import (
+    definir_composition,
+    generer_code_etudiant,
+    importer_participants,
+    importer_questions,
+    synchroniser_choix,
+)
 
 
 def accueil(request):
@@ -182,3 +196,249 @@ def importer_eleves(request, pk):
                 return redirect("detail_groupe", pk=groupe.pk)
     context = {"groupe": groupe, "students": groupe.students.order_by("nom", "prenom")}
     return render(request, "qcm/prof/detail_groupe.html", context)
+
+
+# --- Banque de questions et QCM (T06) -----------------------------------------
+
+
+def _banque_du_professeur(request, pk):
+    """Retourne la banque possédée par le professeur connecté, sinon `Http404`."""
+    return objet_du_proprietaire_ou_404(QuestionSet, request.user, pk=pk)
+
+
+def _quiz_du_professeur(request, pk):
+    """Retourne le QCM possédé par le professeur connecté, sinon `Http404`."""
+    return objet_du_proprietaire_ou_404(Quiz, request.user, pk=pk)
+
+
+def _question_de_la_banque(banque, pk):
+    """Retourne une question appartenant à la `banque`, sinon `Http404`."""
+    return get_object_or_404(Question, pk=pk, question_set=banque)
+
+
+def _questions_ordonnees(quiz):
+    """Questions du QCM triées par `ordre` de composition."""
+    return [
+        liaison.question
+        for liaison in quiz.quiz_questions.select_related("question").order_by("ordre", "pk")
+    ]
+
+
+@login_required
+def liste_banques(request):
+    """Liste des banques de questions du professeur connecté."""
+    context = {"banques": QuestionSet.objects.filter(proprietaire=request.user)}
+    return render(request, "qcm/prof/liste_banques.html", context)
+
+
+@login_required
+def creer_banque(request):
+    """Crée une banque de questions possédée par le professeur connecté."""
+    form = QuestionSetForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        banque = form.save(commit=False)
+        banque.proprietaire = request.user
+        banque.save()
+        messages.success(request, f"Banque « {banque.titre} » créée.")
+        return redirect("detail_banque", pk=banque.pk)
+    return render(request, "qcm/prof/form_banque.html", {"form": form})
+
+
+@login_required
+def detail_banque(request, pk):
+    """Détail d'une banque : ses questions et l'action d'import."""
+    banque = _banque_du_professeur(request, pk)
+    context = {
+        "banque": banque,
+        "questions": banque.questions.order_by("pk").prefetch_related("choices"),
+    }
+    return render(request, "qcm/prof/detail_banque.html", context)
+
+
+@login_required
+def modifier_banque(request, pk):
+    """Renomme une banque possédée par le professeur connecté."""
+    banque = _banque_du_professeur(request, pk)
+    form = QuestionSetForm(request.POST or None, instance=banque)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Banque renommée.")
+        return redirect("detail_banque", pk=banque.pk)
+    return render(
+        request, "qcm/prof/form_banque.html", {"form": form, "banque": banque}
+    )
+
+
+@login_required
+@require_POST
+def supprimer_banque(request, pk):
+    """Supprime une banque possédée par le professeur connecté."""
+    banque = _banque_du_professeur(request, pk)
+    titre = banque.titre
+    banque.delete()
+    messages.success(request, f"Banque « {titre} » supprimée.")
+    return redirect("liste_banques")
+
+
+def _enregistrer_question(form, banque, question=None):
+    """Crée ou met à jour une question et synchronise ses choix."""
+    if question is None:
+        question = Question(question_set=banque)
+    question.enonce = form.cleaned_data["enonce"].strip()
+    question.type_question = form.cleaned_data["type_question"]
+    question.facteur_penalite = form.cleaned_data["facteur_penalite"]
+    image = form.cleaned_data.get("image")
+    if image:
+        question.image = image
+    question.save()
+    synchroniser_choix(question, form.choix_saisis())
+    return question
+
+
+@login_required
+def creer_question(request, pk):
+    """Ajoute une question (KaTeX et image) à une banque du professeur."""
+    banque = _banque_du_professeur(request, pk)
+    form = QuestionForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        _enregistrer_question(form, banque)
+        messages.success(request, "Question ajoutée.")
+        return redirect("detail_banque", pk=banque.pk)
+    return render(
+        request, "qcm/prof/form_question.html", {"form": form, "banque": banque}
+    )
+
+
+@login_required
+def modifier_question(request, pk, question_pk):
+    """Édite une question et ses choix sans jamais changer de banque."""
+    banque = _banque_du_professeur(request, pk)
+    question = _question_de_la_banque(banque, question_pk)
+    if request.method == "POST":
+        form = QuestionForm(request.POST, request.FILES)
+    else:
+        form = QuestionForm.depuis_instance(question)
+    if request.method == "POST" and form.is_valid():
+        _enregistrer_question(form, banque, question)
+        messages.success(request, "Question modifiée.")
+        return redirect("detail_banque", pk=banque.pk)
+    return render(
+        request,
+        "qcm/prof/form_question.html",
+        {"form": form, "banque": banque, "question": question},
+    )
+
+
+@login_required
+@require_POST
+def supprimer_question(request, pk, question_pk):
+    """Supprime une question d'une banque du professeur connecté."""
+    banque = _banque_du_professeur(request, pk)
+    question = _question_de_la_banque(banque, question_pk)
+    question.delete()
+    messages.success(request, "Question supprimée.")
+    return redirect("detail_banque", pk=banque.pk)
+
+
+@login_required
+def importer_questions_vue(request, pk):
+    """Import transactionnel CSV/JSON de questions dans une banque (Web)."""
+    banque = _banque_du_professeur(request, pk)
+    if request.method == "POST":
+        fichier = request.FILES.get("fichier")
+        if fichier is None:
+            messages.error(request, "Import impossible : aucun fichier fourni.")
+        else:
+            try:
+                contenu = fichier.read().decode("utf-8-sig")
+                resultat = importer_questions(banque, contenu)
+            except (UnicodeDecodeError, ValueError) as exc:
+                messages.error(request, f"Import impossible : {exc}")
+            else:
+                messages.success(
+                    request,
+                    f"Import terminé : {resultat.crees} question(s) créée(s), "
+                    f"{resultat.ignores} ignorée(s).",
+                )
+                return redirect("detail_banque", pk=banque.pk)
+    return redirect("detail_banque", pk=banque.pk)
+
+
+@login_required
+def liste_quiz(request):
+    """Liste des QCM du professeur connecté."""
+    context = {"quiz": Quiz.objects.filter(proprietaire=request.user)}
+    return render(request, "qcm/prof/liste_quiz.html", context)
+
+
+@login_required
+def creer_quiz(request):
+    """Crée un QCM possédé par le professeur connecté."""
+    form = QuizForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        quiz = form.save(commit=False)
+        quiz.proprietaire = request.user
+        quiz.save()
+        messages.success(request, f"QCM « {quiz.titre} » créé.")
+        return redirect("composer_quiz", pk=quiz.pk)
+    return render(request, "qcm/prof/form_quiz.html", {"form": form})
+
+
+@login_required
+def detail_quiz(request, pk):
+    """Aperçu d'un QCM et de sa composition ordonnée."""
+    quiz = _quiz_du_professeur(request, pk)
+    context = {"quiz": quiz, "questions": _questions_ordonnees(quiz)}
+    return render(request, "qcm/prof/detail_quiz.html", context)
+
+
+@login_required
+def modifier_quiz(request, pk):
+    """Renomme un QCM possédé par le professeur connecté."""
+    quiz = _quiz_du_professeur(request, pk)
+    form = QuizForm(request.POST or None, instance=quiz)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "QCM renommé.")
+        return redirect("detail_quiz", pk=quiz.pk)
+    return render(request, "qcm/prof/form_quiz.html", {"form": form, "quiz": quiz})
+
+
+@login_required
+@require_POST
+def supprimer_quiz(request, pk):
+    """Supprime un QCM possédé par le professeur connecté."""
+    quiz = _quiz_du_professeur(request, pk)
+    titre = quiz.titre
+    quiz.delete()
+    messages.success(request, f"QCM « {titre} » supprimé.")
+    return redirect("liste_quiz")
+
+
+@login_required
+def composer_quiz(request, pk):
+    """Compose la liste ordonnée des questions d'un QCM via `QuizQuestion`."""
+    quiz = _quiz_du_professeur(request, pk)
+    questions_existantes = _questions_ordonnees(quiz)
+    if request.method == "POST":
+        form = QuizCompositionForm(request.POST, proprietaire=request.user, quiz=quiz)
+        if form.is_valid():
+            try:
+                definir_composition(quiz, form.cleaned_data["questions"])
+            except ValidationError as exc:
+                messages.error(request, "; ".join(exc.messages))
+            else:
+                messages.success(request, "Composition du QCM enregistrée.")
+                return redirect("detail_quiz", pk=quiz.pk)
+    else:
+        form = QuizCompositionForm(
+            initial={"questions": questions_existantes},
+            proprietaire=request.user,
+            quiz=quiz,
+        )
+    context = {
+        "quiz": quiz,
+        "form": form,
+        "questions": questions_existantes,
+    }
+    return render(request, "qcm/prof/composer_quiz.html", context)

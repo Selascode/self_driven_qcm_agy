@@ -1,0 +1,86 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}{{ banque.titre }} — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+  <a href="{% url 'liste_banques' %}">Mes banques</a>
+  <span aria-hidden="true">›</span>
+  <span>{{ banque.titre }}</span>
+</nav>
+
+<div class="entete-page">
+  <h1>{{ banque.titre }}</h1>
+  <div class="actions">
+    <a class="bouton" href="{% url 'modifier_banque' banque.pk %}">Renommer</a>
+    <a class="bouton bouton--principal" href="{% url 'creer_question' banque.pk %}">Ajouter une question</a>
+  </div>
+</div>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-import">
+  <h2 id="titre-import">Importer des questions (CSV ou JSON)</h2>
+  <p class="texte-secondaire">
+    CSV : colonnes <code>enonce</code>, <code>choix</code>, <code>type_question</code> (optionnel), <code>facteur_penalite</code> (optionnel).
+    Les choix sont séparés par <code>|</code> ; un astérisque <code>*</code> marque un choix correct (ex. <code>*Bonne|Mauvaise</code>).
+    JSON : liste d'objets <code>{"enonce": ..., "type_question": ..., "choix": [{"texte": ..., "est_correct": true}]}</code>.
+    La validation exige 2 à 6 choix et au moins un choix correct.
+  </p>
+  <form method="post" action="{% url 'importer_questions' banque.pk %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="fichier" accept=".csv,.json,text/csv,application/json" required>
+    <button type="submit" class="bouton bouton--principal">Importer</button>
+  </form>
+</section>
+
+<section class="carte" aria-labelledby="titre-questions">
+  <h2 id="titre-questions">Questions ({{ questions|length }})</h2>
+  {% if questions %}
+    <ol class="liste-questions">
+      {% for question in questions %}
+        <li class="question-item">
+          <div class="question-item__entete">
+            <span class="question-item__enonce">{{ question.enonce }}</span>
+            <span class="badge">{{ question.get_type_question_display }}</span>
+          </div>
+          {% if question.image %}<img class="question-item__image" src="{{ question.image.url }}" alt="Illustration de la question">{% endif %}
+          <ul class="question-item__choix">
+            {% for choix in question.choices.all %}
+              <li>
+                <strong>{{ choix.lettre }}.</strong>
+                {{ choix.texte }}
+                {% if choix.est_correct %}<span class="badge badge--succes">Correct</span>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+          <div class="actions">
+            <a class="bouton bouton--petit" href="{% url 'modifier_question' banque.pk question.pk %}">Modifier</a>
+            <form method="post" action="{% url 'supprimer_question' banque.pk question.pk %}" class="inline">
+              {% csrf_token %}
+              <button type="submit" class="bouton bouton--danger bouton--petit" onclick="return confirm('Supprimer cette question ?');">Supprimer</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p>Aucune question dans cette banque pour le moment.</p>
+  {% endif %}
+</section>
+
+<section class="carte zone-danger" aria-labelledby="titre-suppression">
+  <h2 id="titre-suppression">Supprimer cette banque</h2>
+  <form method="post" action="{% url 'supprimer_banque' banque.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="bouton bouton--danger" onclick="return confirm('Supprimer définitivement cette banque et ses questions ?');">Supprimer la banque</button>
+  </form>
+</section>
+{% endblock %}

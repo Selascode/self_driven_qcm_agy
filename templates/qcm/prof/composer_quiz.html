@@ -1,0 +1,60 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}Composer « {{ quiz.titre }} » — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+  <a href="{% url 'liste_quiz' %}">Mes QCM</a>
+  <span aria-hidden="true">›</span>
+  <a href="{% url 'detail_quiz' quiz.pk %}">{{ quiz.titre }}</a>
+  <span aria-hidden="true">›</span>
+  <span>Composer</span>
+</nav>
+
+<h1>Composer « {{ quiz.titre }} »</h1>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-composition">
+  <h2 id="titre-composition">Questions disponibles</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.questions.errors }}
+    <p class="texte-secondaire">
+      Cochez les questions à inclure puis ajustez leur rang : l'ordre croissant fait foi pour la rotation.
+    </p>
+    <table class="table-composition">
+      <thead>
+        <tr>
+          <th scope="col">Inclure</th>
+          <th scope="col">Rang</th>
+          <th scope="col">Question</th>
+          <th scope="col">Banque</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ligne in form.lignes %}
+          <tr>
+            <td>{{ ligne.case }}</td>
+            <td>{{ ligne.rang }}</td>
+            <td>{{ ligne.question.enonce }}</td>
+            <td>{{ ligne.question.question_set.titre }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="actions">
+      <button type="submit" class="bouton bouton--principal">Enregistrer la composition</button>
+      <a class="bouton" href="{% url 'detail_quiz' quiz.pk %}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}{% if banque %}Modifier « {{ banque.titre }} »{% else %}Nouvelle banque{% endif %} — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+  <a href="{% url 'liste_banques' %}">Mes banques</a>
+  <span aria-hidden="true">›</span>
+  <span>{% if banque %}{{ banque.titre }}{% else %}Nouvelle banque{% endif %}</span>
+</nav>
+
+<h1>{% if banque %}Modifier la banque{% else %}Nouvelle banque{% endif %}</h1>
+
+<section class="carte">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if form.errors %}
+      <p class="erreur">Veuillez corriger les champs en erreur.</p>
+    {% endif %}
+    <div class="actions">
+      <button type="submit" class="bouton bouton--principal">Enregistrer</button>
+      <a class="bouton" href="{% if banque %}{% url 'detail_banque' banque.pk %}{% else %}{% url 'liste_banques' %}{% endif %}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

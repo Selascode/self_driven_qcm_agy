@@ -1,0 +1,37 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}Mes QCM — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <h1>Mes QCM</h1>
+  <div class="actions">
+    <a class="bouton bouton--principal" href="{% url 'creer_quiz' %}">Nouveau QCM</a>
+  </div>
+</div>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
+  </ul>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-liste">
+  <h2 id="titre-liste">QCM ({{ quiz|length }})</h2>
+  {% if quiz %}
+    <ul class="liste-groupes">
+      {% for q in quiz %}
+        <li class="groupe-item">
+          <a class="groupe-item__lien" href="{% url 'detail_quiz' q.pk %}">{{ q.titre }}</a>
+          <span class="groupe-item__effectif">{{ q.quiz_questions.count }} question(s)</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Aucun QCM pour le moment.</p>
+  {% endif %}
+</section>
+{% endblock %}

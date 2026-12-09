@@ -56,7 +56,7 @@
     ],
     "description": "Implémenter le CRUD `QuestionSet`, `Question` (support KaTeX et images) et `Choice` dans l'espace professeur, la composition ordonnée d'un `Quiz` via `QuizQuestion`, ainsi que l'import transactionnel CSV/JSON de questions (Web + commande `manage.py import_quiz`) validant strictement 2 à 6 choix et au moins 1 choix correct avant insertion. Couvrir par `qcm/tests/test_banque_v3.py` et `qcm/tests/test_import_questions.py`.",
     "test_command": "uv run pytest qcm/tests/test_banque_v3.py qcm/tests/test_import_questions.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T07",
