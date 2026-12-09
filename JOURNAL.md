@@ -235,4 +235,29 @@ Résultats des commandes de validation (exit 0) :
 
 - [2026-12-09 01:48:46] [T10] Endpoint de Polling Élève (/api/seance/<code>/etat/) — Validé automatiquement (412.6s).
 
-- [2026-12-09 07:19:36] [T11] Soumission des réponses (/api/seance/<code>/repondre/) & Mode dégradé — ÉCHEC après 2 tentative(s).
+## [T11] Soumission des réponses (`/api/seance/<code>/repondre/`) & Mode dégradé — 2026-12-09
+
+Fichiers créés :
+- `qcm/services/reponses.py` — `normaliser_choix`, `enregistrer_reponse` et `ErreurReponse` : validation de `step_index`/`choix`/`id_client`, fenêtre `statut == EN_COURS` et `now <= ends_at` (tolérance `0 ms`), idempotence par `id_client`, conflit `409` sur réponse définitive, création transactionnelle `source='APPLI'`.
+- `static/qcm/eleve.js` — polling d'état, grille `A..F`, sélection multiple, `localStorage` (`qcm:file:<séance>:<participant>`), backoff exponentiel `1→2→4→8→16→30 s`, reprise sur `online`/`storage`, confirmation « Réponse enregistrée » uniquement après un HTTP `200`.
+- `static/qcm/eleve.css` — base mobile-first (`100dvh`, grille tactile `64px`, bandeau couleur/symbole, minuteur).
+- `qcm/tests/test_reponses.py` — 27 tests API/service (auth cookie, fenêtre temporelle exacte, idempotence, conflits, payload invalide, absence de fuite).
+- `qcm/tests/test_parcours_v1.py` — parcours complet connexion → état → soumission → relecture, retry idempotent, contrôle statique de la file JS.
+
+Fichiers modifiés :
+- `qcm/views.py` — vue `repondre_seance_eleve` (`@require_POST`) et contexte enrichi de `seance_eleve` (couleur initiale, état sérialisé).
+- `qcm/urls.py` — route `api/seance/<code_session>/repondre/` (`name="repondre_seance_eleve"`).
+- `qcm/services/__init__.py` — réexports `ErreurReponse`, `enregistrer_reponse`, `normaliser_choix`.
+- `templates/qcm/base.html` — bloc `{% block scripts %}`.
+- `templates/qcm/eleve/seance.html` — interface de réponse (couleur/symbole, minuteur, grille `A..F`, états, `json_script` initial).
+- `TASKS.json`, `docs/ROADMAP.md` — statut `done` et cases cochées.
+
+Invariants couverts et vérifiés :
+- `INV-SEC` : cookie d'appareil obligatoire, idempotence et réponse définitive, refus hors délai.
+- `INV-SEC-01` : la réponse JSON de soumission ne contient ni énoncé, ni texte de choix, ni indicateur de correction ; le HTML élève reste exempt de tout contenu métier.
+
+Résultats des commandes de validation (exit 0) :
+- `uv run pytest qcm/tests/test_reponses.py qcm/tests/test_parcours_v1.py -q` → 41 passed
+- `uv run ruff check .` → All checks passed!
+- `uv run pytest -q` → 348 passed
+- `uv run python manage.py makemigrations --check --dry-run` → No changes detected

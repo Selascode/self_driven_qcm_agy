@@ -25,6 +25,11 @@ from qcm.services.participants import (
     importer_participants,
 )
 from qcm.services.qr import generer_qr_png, qr_seance_png, url_connexion
+from qcm.services.reponses import (
+    ErreurReponse,
+    enregistrer_reponse,
+    normaliser_choix,
+)
 from qcm.services.seance import (
     couleur_index_pour_etape,
     creer_seance,
@@ -39,6 +44,7 @@ __all__ = [
     "COOKIE_APPAREIL",
     "DUREE_COOKIE_SECONDES",
     "ErreurAccesEleve",
+    "ErreurReponse",
     "ResultatImport",
     "ResultatImportQuestions",
     "auth_eleve",
@@ -47,6 +53,7 @@ __all__ = [
     "creer_seance",
     "decouper_en_blocs",
     "definir_composition",
+    "enregistrer_reponse",
     "etat_pour_participant",
     "generer_code_etudiant",
     "generer_code_session",
@@ -56,6 +63,7 @@ __all__ = [
     "importer_questions",
     "index_local_etape",
     "jeton_du_cookie",
+    "normaliser_choix",
     "participant_du_cookie",
     "qr_seance_png",
     "question_pour_participant",

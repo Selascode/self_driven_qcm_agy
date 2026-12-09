@@ -1,4 +1,6 @@
-"""Vues publiques et espace professeur (tickets T04, T05, T08, T09)."""
+"""Vues publiques et espace professeur (tickets T04, T05, T08, T09, T10, T11)."""
+
+import json
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -9,6 +11,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
+from qcm.couleurs import NB_COULEURS
+from qcm.couleurs import couleur as couleur_canonique
 from qcm.forms import (
     GroupeForm,
     QuestionForm,
@@ -40,6 +44,7 @@ from qcm.services.auth_eleve import (
 )
 from qcm.services.etat_eleve import etat_pour_participant
 from qcm.services.pilotage import SECONDES_AJOUT_DEFAUT as AJOUT_TEMPS_SECONDES
+from qcm.services.reponses import ErreurReponse, enregistrer_reponse
 
 
 def accueil(request):
@@ -115,11 +120,14 @@ def seance_eleve(request, code_session):
     participant = participant_du_cookie(request, seance)
     if participant is None:
         return redirect(f"{reverse('rejoindre')}?code={seance.code_session}")
-    return render(
-        request,
-        "qcm/eleve/seance.html",
-        {"seance": seance, "participant": participant},
-    )
+    couleur_initiale = couleur_canonique(participant.couleur_base_index % NB_COULEURS)
+    context = {
+        "seance": seance,
+        "participant": participant,
+        "couleur": couleur_initiale,
+        "etat_initial": etat_pour_participant(seance, participant),
+    }
+    return render(request, "qcm/eleve/seance.html", context)
 
 
 # --- API de polling élève (T10, INV-SEC-01) -----------------------------------
@@ -149,6 +157,47 @@ def etat_seance_eleve(request, code_session):
         return _json_refus("Appareil non autorisé pour cette séance.", 403)
 
     return JsonResponse(etat_pour_participant(seance, participant))
+
+
+@require_POST
+def repondre_seance_eleve(request, code_session):
+    """Enregistre la réponse du participant authentifié (`T11`, `INV-SEC`).
+
+    Entrée JSON : `{"step_index": int, "choix": ["A"], "id_client": "uuid"}`.
+    Retourne `200` à la création comme à l'idempotence, `400` sur payload
+    invalide, `403` hors séance active, `409` sur réponse définitive ou étape
+    périmée et `410` après `ends_at`. Aucun contenu de question n'est renvoyé
+    (`INV-SEC-01`).
+    """
+    seance = Session.objects.filter(code_session=code_session).first()
+    if seance is None:
+        return _json_refus("Séance introuvable.", 404)
+
+    participant = participant_du_cookie(request, seance)
+    if participant is None:
+        return _json_refus("Appareil non autorisé pour cette séance.", 403)
+
+    try:
+        payload = json.loads(request.body or b"{}")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return _json_refus("Corps de requête JSON invalide.", 400)
+    if not isinstance(payload, dict):
+        return _json_refus("Corps de requête JSON invalide.", 400)
+
+    try:
+        _, creee = enregistrer_reponse(
+            participant,
+            payload.get("step_index"),
+            payload.get("choix"),
+            payload.get("id_client"),
+        )
+    except ErreurReponse as exc:
+        return _json_refus(exc.message, exc.statut)
+
+    return JsonResponse(
+        {"enregistree": True, "deja_enregistree": not creee},
+        status=200,
+    )
 
 
 # --- Pré-séance professeur : participants et réinitialisation d'appareil (T09) -

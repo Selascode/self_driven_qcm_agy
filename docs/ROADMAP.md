@@ -12,13 +12,13 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait et vérifié · `[!]` 
 
 Objectif : poser l'architecture finale dès le départ (incluant `Groupe` et `QuestionSet`) sans dette ni migration corrective ultérieure.
 
-- [ ] **T01 — Initialisation Django & Outillage**
+- [x] **T01 — Initialisation Django & Outillage**
   - Structure `config/` et `qcm/`, SQLite en mode WAL, configuration `pyproject.toml` (`ruff`, `pytest-django`), vérification `makemigrations --check`.
   - *Oracle :* `uv run pytest -q` et `uv run ruff check .` retournent `0`.
 - [x] **T02 — Modèle de données canonique (`qcm/models.py`)**
   - Implémentation des 10 entités de `SPEC.md` §3 (`Groupe`, `Student`, `QuestionSet`, `Question`, `Choice`, `Quiz`, `QuizQuestion`, `Session`, `Step`, `Participant`, `Answer`) avec contraintes d'intégrité (`unique_together`, 2 à 6 choix, `identifiant_insa` optionnel, `source` APPLI/PAPIER).
   - *Oracle :* `qcm/tests/test_modeles.py`.
-- [ ] **T03 — Fonctions pures : Couleurs, Symboles et Notation**
+- [x] **T03 — Fonctions pures : Couleurs, Symboles et Notation**
   - Palette canonique `qcm/couleurs.py` (4 couleurs Hex + symboles `● ▲ ■ ◆`).
   - Barème pur `qcm/notation.py` (`UNIQUE`, `MULTIPLE`, pénalités négatives, plancher final à `0`, note `/20`).
   - *Oracle :* `qcm/tests/test_couleurs.py`, `qcm/tests/test_notation.py`.
@@ -37,7 +37,7 @@ Objectif : offrir au professeur une gestion complète hors Django Admin brut, av
   - CRUD `Groupe` et `Student` dans l'espace professeur, génération automatique d'identifiant lisible sans PIN (`code_etudiant`, ex. `MARIE-DUP33`).
   - Import transactionnel CSV/JSON (interface Web + commande `manage.py import_participants` avec recherche insensible à la casse `nom__iexact`).
   - *Oracle :* `qcm/tests/test_groupes.py`, `qcm/tests/test_import_participants.py`.
-- [ ] **T06 — Banque de questions (`QuestionSet`) et Composition de `Quiz`**
+- [x] **T06 — Banque de questions (`QuestionSet`) et Composition de `Quiz`**
   - CRUD `QuestionSet` / `Question` / `Choice` (support KaTeX et images), composition ordonnée d'un `Quiz` depuis la banque.
   - Import transactionnel CSV/JSON de questions (Web + commande `manage.py import_quiz`) avec validation stricte (2–6 choix, ≥ 1 correct).
   - *Oracle :* `qcm/tests/test_banque_v3.py`, `qcm/tests/test_import_questions.py`.
@@ -48,7 +48,7 @@ Objectif : offrir au professeur une gestion complète hors Django Admin brut, av
 
 Objectif : garantir la logique temps réel, la répartition anti-triche et le verrouillage de session côté serveur.
 
-- [ ] **T07 — Algorithme de Rotation par Blocs & Création de séance**
+- [x] **T07 — Algorithme de Rotation par Blocs & Création de séance**
   - Découpage automatique du `Quiz` en paquets de taille max 4, génération des `Step`, attribution cyclique Round-Robin (`(i_p + r) mod T_k`) des couleurs/questions.
   - Génération du `code_session` (6 caractères) et du QR code utilisant l'IP LAN réelle (`ALLOWED_HOSTS` configuré).
   - *Invariant :* `INV-ROT-01`.
@@ -57,7 +57,7 @@ Objectif : garantir la logique temps réel, la répartition anti-triche et le ve
   - Transitions `ATTENTE` → `EN_COURS` ↔ `PAUSE` → `TERMINEE`.
   - Actions serveur : Démarrer, Pause (`remaining_seconds_on_pause`), Reprendre, Ajouter temps (+15s), Étape suivante/précédente, Terminer, et passage automatique lorsque `now >= ends_at`.
   - *Oracle :* `qcm/tests/test_pilotage.py`, `qcm/tests/test_timer.py`.
-- [ ] **T09 — Connexion Élève et Verrouillage par Cookie `HttpOnly`**
+- [x] **T09 — Connexion Élève et Verrouillage par Cookie `HttpOnly`**
   - Liaison première connexion ↔ `cookie_appareil` signé `HttpOnly` (`SameSite=Lax`).
   - Refus `HTTP 403` sur prise de contrôle depuis un autre appareil ou changement d'élève sur le même appareil ; réinitialisation par le professeur depuis la vue Participants.
   - *Invariants :* `INV-SEC-*`.
@@ -74,7 +74,7 @@ Objectif : assurer le zéro-fuite d'énoncé, l'idempotence et la survie aux cou
   - Garantie stricte d'absence des champs `enonce`, `texte`, `est_correct`, `reponse` dans le JSON et le HTML élève.
   - *Invariant :* `INV-SEC-01`.
   - *Oracle :* `qcm/tests/test_api_eleve.py`.
-- [ ] **T11 — Soumission des réponses (`/api/seance/<code>/repondre/`) & Mode dégradé**
+- [x] **T11 — Soumission des réponses (`/api/seance/<code>/repondre/`) & Mode dégradé**
   - Validation stricte de `ends_at` (tolérance `0 ms`, rejet `HTTP 410`/`403` hors délai).
   - Réponse définitive (`HTTP 409` sur doublon d'un autre `id_client`), idempotence (`HTTP 200` si même `id_client`).
   - File d'attente `localStorage` + backoff exponentiel dans `static/qcm/eleve.js`, écran « Réponse enregistrée » uniquement après accusé `200`.
@@ -136,10 +136,10 @@ Objectif : valider l'application de bout en bout comme un utilisateur réel avan
 
 | Phase | Tickets | Statut | Progression |
 | :--- | :--- | :--- | :--- |
-| 1. Socle & Notation | `T01` – `T03` | En attente | 0 / 3 |
-| 2. Auth, Groupes & Banque | `T04` – `T06` | En attente | 0 / 3 |
-| 3. Séance, Rotation & Sécurité | `T07` – `T09` | En attente | 0 / 3 |
-| 4. API Temps Réel & Résilience | `T10` – `T11` | En attente | 0 / 2 |
+| 1. Socle & Notation | `T01` – `T03` | Terminé | 3 / 3 |
+| 2. Auth, Groupes & Banque | `T04` – `T06` | Terminé | 3 / 3 |
+| 3. Séance, Rotation & Sécurité | `T07` – `T09` | Terminé | 3 / 3 |
+| 4. API Temps Réel & Résilience | `T10` – `T11` | Terminé | 2 / 2 |
 | 5. Design System & UX/UI | `T12` – `T15` | En attente | 0 / 4 |
 | 6. Résultats, Papier & Exports | `T16` – `T17` | En attente | 0 / 2 |
 | 7. Recette E2E & Visuelle | `T18` | En attente | 0 / 1 |

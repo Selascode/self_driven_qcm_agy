@@ -1,14 +1,69 @@
 {% extends "qcm/base.html" %}
+{% load static %}
 
 {% block titre %}Séance {{ seance.code_session }} — QCM en direct{% endblock %}
 
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/eleve.css' %}">{% endblock %}
+
 {% block contenu %}
-<section class="carte" aria-labelledby="titre-seance">
-  <h1 id="titre-seance">Séance {{ seance.code_session }}</h1>
-  <p>Bonjour {{ participant.student.prenom }} {{ participant.student.nom }}.</p>
-  <p class="texte-secondaire">
-    Vous êtes connecté sur cet appareil. Statut de la séance :
-    <strong>{{ seance.get_statut_display }}</strong>.
+<div
+  id="app-eleve"
+  class="app-eleve"
+  data-etat-url="{% url 'etat_seance_eleve' seance.code_session %}"
+  data-soumission-url="{% url 'repondre_seance_eleve' seance.code_session %}"
+  data-code-session="{{ seance.code_session }}"
+  data-participant="{{ participant.pk }}"
+  data-statut="{{ etat_initial.statut }}"
+  data-step-index="{{ etat_initial.step_index }}"
+  data-nb-choix="{{ etat_initial.nb_choix }}"
+  data-deja-repondu="{% if etat_initial.deja_repondu %}true{% else %}false{% endif %}"
+  data-ends-at="{{ etat_initial.ends_at|default:'' }}"
+>
+  <h1 class="titre-eleve">Séance {{ seance.code_session }}</h1>
+  <p class="identite-eleve">{{ participant.student.prenom }} {{ participant.student.nom }}</p>
+
+  <section class="bandeau-eleve" aria-label="Votre couleur et le temps restant">
+    <p
+      id="badge-couleur"
+      class="badge-couleur"
+      aria-label="Votre couleur : {{ couleur.aria_label }}"
+    >
+      <span id="symbole-couleur" class="badge-couleur__symbole" aria-hidden="true">{{ couleur.symbole }}</span>
+      <span id="libelle-couleur" class="badge-couleur__libelle">{{ couleur.nom }}</span>
+    </p>
+    <p class="minuteur-eleve">
+      <span class="minuteur-eleve__libelle">Temps restant</span>
+      <strong id="minuteur" class="minuteur-eleve__valeur" aria-live="polite">--</strong>
+    </p>
+  </section>
+
+  <p id="bandeau-reseau" class="bandeau-reseau" role="status" hidden>
+    Hors-ligne — envoi en attente
   </p>
-</section>
+
+  <section id="ecran-etat" class="ecran-etat" aria-live="polite">
+    <p id="message-etat">En attente du professeur</p>
+  </section>
+
+  <section id="zone-selection" class="zone-selection" aria-labelledby="titre-selection" hidden>
+    <h2 id="titre-selection" class="titre-selection">Votre sélection</h2>
+    <div
+      id="grille-choix"
+      class="grille-choix"
+      role="group"
+      aria-label="Choisissez une lettre"
+    ></div>
+    <button id="valider-choix" type="submit" class="bouton-valider">Valider</button>
+  </section>
+
+  <p id="message-statut" class="message-statut" role="status" aria-live="assertive" hidden></p>
+
+  <p class="code-eleve">Code séance : <strong>{{ seance.code_session }}</strong></p>
+  <div hidden aria-hidden="true">{% csrf_token %}</div>
+  {{ etat_initial|json_script:"etat-initial" }}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'qcm/eleve.js' %}" defer></script>
 {% endblock %}

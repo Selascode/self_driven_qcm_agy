@@ -107,7 +107,7 @@
     ],
     "description": "Implémenter `POST /api/seance/<code_session>/repondre/` (`step_index`, `choix`, `id_client`) : validation stricte `statut == 'EN_COURS'` et `now <= ends_at` (tolérance `0 ms`, rejet HTTP 410/403 hors délai), réponse définitive (HTTP 409 si autre `id_client`), idempotence (HTTP 200 si même `id_client`). Implémenter la file d'attente `localStorage` + backoff exponentiel dans `static/qcm/eleve.js` n'affichant « Réponse enregistrée » qu'après accusé HTTP 200. Couvrir par `qcm/tests/test_reponses.py` et `qcm/tests/test_parcours_v1.py`.",
     "test_command": "uv run pytest qcm/tests/test_reponses.py qcm/tests/test_parcours_v1.py -q",
-    "status": "failed"
+    "status": "done"
   },
   {
     "id": "T12",
