@@ -125,7 +125,7 @@ Objectif : rendre les notes immédiatement exploitables par l'enseignant et couv
 
 Objectif : valider l'application de bout en bout comme un utilisateur réel avant livraison finale.
 
-- [ ] **T18 — Tests Smoke Visuels & E2E Adversariaux (Playwright)**
+- [x] **T18 — Tests Smoke Visuels & E2E Adversariaux (Playwright)**
   - Vérification automatique (1280×720 Tableau & 390×844 Élève) : 0 erreur console JS, 0 débordement horizontal, chargement CSS effectif, boutons ≥ 44×44px, simulation de 2 navigateurs concurrents sur le même identifiant.
   - *Invariants :* `INV-UI-02`, `INV-UI-03`, `INV-SEC-*`.
   - *Oracle :* `qcm/tests/test_ui_layout.py`.
@@ -142,4 +142,4 @@ Objectif : valider l'application de bout en bout comme un utilisateur réel avan
 | 4. API Temps Réel & Résilience | `T10` – `T11` | Terminé | 2 / 2 |
 | 5. Design System & UX/UI | `T12` – `T15` | Terminé | 4 / 4 |
 | 6. Résultats, Papier & Exports | `T16` – `T17` | Terminé | 2 / 2 |
-| 7. Recette E2E & Visuelle | `T18` | En attente | 0 / 1 |
+| 7. Recette E2E & Visuelle | `T18` | Terminé | 1 / 1 |

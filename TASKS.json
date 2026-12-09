@@ -192,6 +192,6 @@
     ],
     "description": "Implémenter `qcm/tests/test_ui_layout.py` vérifiant sur serveur live en `1280×720` (Tableau) et `390×844` (Élève) : 0 erreur console JS, 0 débordement horizontal (`scrollWidth <= innerWidth`), chargement effectif des feuilles CSS (`app.css` + dédiée), boutons tactiles >= `44×44px`, absence de bouton de pilotage sur Tableau et scénario adversarial de 2 navigateurs concurrents sur le même `code_etudiant` (refus HTTP 403).",
     "test_command": "uv run pytest qcm/tests/test_ui_layout.py -q",
-    "status": "pending"
+    "status": "done"
   }
 ]

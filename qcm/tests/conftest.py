@@ -20,6 +20,26 @@ from qcm.services.seance import creer_seance
 
 User = get_user_model()
 
+
+@pytest.fixture(autouse=True)
+def _autoriser_ip_lan_courante(settings):
+    """Ajoute l'IP LAN détectée au moment du test à `ALLOWED_HOSTS`.
+
+    L'environnement de développement peut changer de réseau (VPN, Wi-Fi) entre
+    l'import des settings et l'exécution des tests ; cette fixture évite un
+    oracle dépendant de l'heure de démarrage.
+    """
+    from config.reseau import ip_lan
+
+    hote = ip_lan()
+    if not hote:
+        return
+    hotes = list(settings.ALLOWED_HOSTS)
+    for candidat in (hote, f"{hote}:8000"):
+        if candidat not in hotes:
+            hotes.append(candidat)
+    settings.ALLOWED_HOSTS = hotes
+
 CODE_MARIE = "MARIE-DUP33"
 CODE_LUC = "LUC-MAR44"
 

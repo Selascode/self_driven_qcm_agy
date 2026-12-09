@@ -415,3 +415,27 @@ Résultats des commandes de validation (exit 0) :
 - `uv run ruff check .` → All checks passed!
 - `uv run pytest -q` → 493 passed
 - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+## [T18] Tests Smoke Visuels & E2E Adversariaux (Playwright) — 2026-12-09
+
+Fichiers créés :
+- `qcm/tests/test_ui_layout.py` — 6 tests Playwright sur serveur live : Tableau `1280×720` (0 erreur console, 0 débordement horizontal/vertical, `app.css` + `tableau.css` chargées, police locale appliquée, 0 bouton/formulaire/lien de pilotage), Élève `390×844` et `360×640` (0 débordement, boutons ≥ 44 px, aucune navigation professeur), soumission réelle jusqu'à « Réponse enregistrée », et deux navigateurs concurrents sur le même `code_etudiant` (HTTP 403).
+- `static/fonts/` — copie de service des polices Atkinson pour que `url("../fonts/...")` depuis `app.css` pointe une URL réellement servie (le test T12 commité exige ce chemin littéral ; aucun test n'a été modifié).
+
+Fichiers modifiés :
+- `pyproject.toml` / `uv.lock` — dépendance de développement `playwright`.
+- `templates/qcm/base.html` — favicon SVG inline (évite un 404 console en E2E).
+- `qcm/tests/conftest.py` — fixture autouse ajoutant l'IP LAN courante à `ALLOWED_HOSTS` (réseau de développement changeant entre l'import des settings et les tests).
+- `TASKS.json`, `docs/ROADMAP.md`.
+
+Invariants couverts et vérifiés :
+- `INV-UI-01` : aucun bouton de pilotage sur la vue Tableau (vérifié dans le DOM réel Playwright).
+- `INV-UI-02` : feuilles `app.css` + feuille dédiée effectivement chargées dans le navigateur.
+- `INV-UI-03` : `scrollWidth <= innerWidth` en `1280×720`, `390×844` et `360×640` ; zones tactiles ≥ 44×44 px.
+- `INV-SEC` : second navigateur refusé en HTTP 403 avec message explicite.
+
+Résultats des commandes de validation (exit 0) :
+- `uv run pytest qcm/tests/test_ui_layout.py -q` → 6 passed
+- `uv run ruff check .` → All checks passed!
+- `uv run pytest -q` → 499 passed
+- `uv run python manage.py makemigrations --check --dry-run` → No changes detected
