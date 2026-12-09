@@ -212,3 +212,25 @@ Résultats des commandes de validation (exit 0) :
 - [2026-12-09 01:21:08] [T08] Machine à états de séance & Contrôles professeur — Validé automatiquement (316.4s).
 
 - [2026-12-09 01:41:53] [T09] Connexion Élève et Verrouillage par Cookie HttpOnly — Validé automatiquement (644.9s).
+
+## [T10] Endpoint de Polling Élève (`/api/seance/<code>/etat/`) — 2026-12-09
+
+Fichiers créés :
+- `qcm/services/etat_eleve.py` — `etat_pour_participant(session, participant)` : construit le payload strictement minimal (8 clés), calcule `couleur_index` par la rotation `(i_p + r) mod T_k`, `couleur_hex`/`symbole` via `qcm.couleurs`, `nb_choix` depuis les choix de la question ciblée et `deja_repondu` via l'existence d'une `Answer` pour `(participant, step, question)`.
+- `qcm/tests/test_api_eleve.py` — oracle T10 : authentification par cookie d'appareil (403 sans cookie/falsifié, 404 code inconnu, 405 hors GET), payload exact de 8 clés, valeurs `ATTENTE`/`EN_COURS`, sérialisation ISO de `ends_at`, suivi de la rotation couleur/question, bascule `deja_repondu`, et absence totale des marqueurs et clés `enonce`, `texte`, `est_correct`, `reponse` dans le JSON et le HTML élève.
+
+Fichiers modifiés :
+- `qcm/views.py` — vue `etat_seance_eleve` (`@require_GET`) retournant `JsonResponse` ; refus JSON minimaux (403 sans cookie valide, 404 séance inconnue).
+- `qcm/urls.py` — route `api/seance/<str:code_session>/etat/` (`name="etat_seance_eleve"`).
+- `qcm/services/__init__.py` — réexport de `etat_pour_participant`.
+
+Invariants couverts et vérifiés :
+- `INV-SEC-01` : l'API ne sérialise que 8 clés autorisées et le HTML élève ne contient aucun énoncé, texte de choix, indicateur de correction ou réponse. Vérifié par des marqueurs uniques recherchés à la fois dans le JSON brut et dans le texte visible du HTML.
+
+Résultats des commandes de validation (exit 0) :
+- `uv run pytest qcm/tests/test_api_eleve.py -q` → 11 passed
+- `uv run ruff check .` → All checks passed!
+- `uv run pytest -q` → 307 passed
+- `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+- [2026-12-09 01:48:46] [T10] Endpoint de Polling Élève (/api/seance/<code>/etat/) — Validé automatiquement (412.6s).

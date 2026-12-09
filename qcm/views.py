@@ -4,10 +4,10 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import ValidationError
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from qcm.forms import (
     GroupeForm,
@@ -38,6 +38,7 @@ from qcm.services.auth_eleve import (
     participant_du_cookie,
     student_de_la_seance,
 )
+from qcm.services.etat_eleve import etat_pour_participant
 from qcm.services.pilotage import SECONDES_AJOUT_DEFAUT as AJOUT_TEMPS_SECONDES
 
 
@@ -119,6 +120,35 @@ def seance_eleve(request, code_session):
         "qcm/eleve/seance.html",
         {"seance": seance, "participant": participant},
     )
+
+
+# --- API de polling élève (T10, INV-SEC-01) -----------------------------------
+
+
+def _json_refus(message, statut):
+    """Réponse JSON d'erreur minimale, sans jamais exposer de contenu métier."""
+    return JsonResponse({"erreur": message}, status=statut)
+
+
+@require_GET
+def etat_seance_eleve(request, code_session):
+    """État minimal de la séance pour le participant authentifié par son cookie.
+
+    Retourne uniquement `statut`, `step_index`, `ends_at`, `couleur_index`,
+    `couleur_hex`, `symbole`, `nb_choix` et `deja_repondu`. Aucune clé ni valeur
+    `enonce`, `texte`, `est_correct` ou `reponse` ne quitte le serveur (INV-SEC-01).
+    """
+    seance = Session.objects.select_related("groupe").filter(
+        code_session=code_session
+    ).first()
+    if seance is None:
+        return _json_refus("Séance introuvable.", 404)
+
+    participant = participant_du_cookie(request, seance)
+    if participant is None:
+        return _json_refus("Appareil non autorisé pour cette séance.", 403)
+
+    return JsonResponse(etat_pour_participant(seance, participant))
 
 
 # --- Pré-séance professeur : participants et réinitialisation d'appareil (T09) -

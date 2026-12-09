@@ -96,7 +96,7 @@
     ],
     "description": "Implémenter `GET /api/seance/<code_session>/etat/` retournant uniquement `statut`, `step_index`, `ends_at`, `couleur_index`, `couleur_hex`, `symbole`, `nb_choix`, `deja_repondu` pour le participant authentifié par son cookie appareil. Garantir par test automatisé l'absence totale des clés/contenus `enonce`, `texte`, `est_correct` et `reponse` dans le JSON et le HTML côté élève (`INV-SEC-01`). Couvrir par `qcm/tests/test_api_eleve.py`.",
     "test_command": "uv run pytest qcm/tests/test_api_eleve.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T11",

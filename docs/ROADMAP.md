@@ -69,7 +69,7 @@ Objectif : garantir la logique temps réel, la répartition anti-triche et le ve
 
 Objectif : assurer le zéro-fuite d'énoncé, l'idempotence et la survie aux coupures Wi-Fi en amphithéâtre.
 
-- [ ] **T10 — Endpoint de Polling Élève (`/api/seance/<code>/etat/`)**
+- [x] **T10 — Endpoint de Polling Élève (`/api/seance/<code>/etat/`)**
   - Payload minimal (`statut`, `step_index`, `ends_at`, `couleur_index`, `couleur_hex`, `symbole`, `nb_choix`, `deja_repondu`).
   - Garantie stricte d'absence des champs `enonce`, `texte`, `est_correct`, `reponse` dans le JSON et le HTML élève.
   - *Invariant :* `INV-SEC-01`.

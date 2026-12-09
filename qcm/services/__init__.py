@@ -18,6 +18,7 @@ from qcm.services.banque import (
     importer_questions,
     synchroniser_choix,
 )
+from qcm.services.etat_eleve import etat_pour_participant
 from qcm.services.participants import (
     ResultatImport,
     generer_code_etudiant,
@@ -46,6 +47,7 @@ __all__ = [
     "creer_seance",
     "decouper_en_blocs",
     "definir_composition",
+    "etat_pour_participant",
     "generer_code_etudiant",
     "generer_code_session",
     "generer_jeton_appareil",

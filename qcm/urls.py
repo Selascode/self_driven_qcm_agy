@@ -8,6 +8,11 @@ urlpatterns = [
     path("", views.accueil, name="accueil"),
     path("rejoindre/", views.rejoindre, name="rejoindre"),
     path("seance/<str:code_session>/", views.seance_eleve, name="seance_eleve"),
+    path(
+        "api/seance/<str:code_session>/etat/",
+        views.etat_seance_eleve,
+        name="etat_seance_eleve",
+    ),
     path("accounts/login/", views.LoginProfesseurView.as_view(), name="login"),
     path("accounts/logout/", views.LogoutProfesseurView.as_view(), name="logout"),
     path("prof/", views.espace_professeur, name="espace_professeur"),
