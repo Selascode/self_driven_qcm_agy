@@ -13,6 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from qcm.couleurs import NB_COULEURS, PALETTE
 from qcm.couleurs import couleur as couleur_canonique
+from qcm.exports import exporter_resultats, nom_fichier
 from qcm.forms import (
     GroupeForm,
     QuestionForm,
@@ -24,6 +25,7 @@ from qcm.forms import (
     StudentForm,
 )
 from qcm.models import Answer, Groupe, Question, QuestionSet, Quiz, Session, Student
+from qcm.resultats import resultats_seance as calculer_resultats
 from qcm.securite import objet_du_proprietaire_ou_404
 from qcm.services import (
     COOKIE_APPAREIL,
@@ -841,3 +843,30 @@ def qr_seance(request, code_session):
     """QR code PNG de connexion à la séance (professeur propriétaire)."""
     session = _seance_du_professeur(request, code_session)
     return HttpResponse(qr_seance_png(request, session), content_type="image/png")
+
+
+# --- Résultats et export CSV (T16) --------------------------------------------
+
+
+@login_required
+def resultats_vue(request, code_session):
+    """Synthèse professeur : notes par élève et réussite par question."""
+    session = _seance_du_professeur(request, code_session)
+    return render(
+        request,
+        "qcm/prof/resultats.html",
+        {"seance": session, "resultats": calculer_resultats(session)},
+    )
+
+
+@login_required
+@require_GET
+def export_resultats_csv(request, code_session):
+    """Télécharge le CSV UTF-8 avec BOM des résultats de la séance."""
+    session = _seance_du_professeur(request, code_session)
+    response = HttpResponse(
+        exporter_resultats(session),
+        content_type="text/csv; charset=utf-8",
+    )
+    response["Content-Disposition"] = f'attachment; filename="{nom_fichier(session)}"'
+    return response

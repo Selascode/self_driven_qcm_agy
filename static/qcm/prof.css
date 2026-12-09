@@ -204,3 +204,55 @@ form.inline {
     align-items: flex-start;
   }
 }
+
+/* --- Résultats et export (T16) ------------------------------------------ */
+
+.table-defilante {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-resultats {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table-resultats th,
+.table-resultats td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.table-resultats th {
+  color: var(--texte-secondaire);
+  font-size: 0.85rem;
+}
+
+.table-resultats .note {
+  text-align: right;
+}
+
+.note--positive {
+  color: #15803D;
+  font-weight: 700;
+}
+
+.note--negative {
+  color: #B91C1C;
+  font-weight: 700;
+}
+
+.note--forte {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.question-courte {
+  display: block;
+  max-width: 34ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

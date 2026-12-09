@@ -362,3 +362,29 @@ Résultats des commandes de validation (exit 0) :
 - `uv run ruff check .` → All checks passed!
 - `uv run pytest -q` → 446 passed
 - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+## [T16] Page Résultats et Export CSV INSA (`qcm/resultats.py`, `qcm/exports.py`) — 2026-12-09
+
+Fichiers créés :
+- `qcm/resultats.py` — `lettres_selection`, `score_reponse`, `resultats_seance` : normalisation lettres/ordres/IDs, barème `qcm.notation`, notes brutes et `/20`, détail par question, taux de réussite et moyenne par question.
+- `qcm/exports.py` — CSV UTF-8 avec BOM, séparateur `;`, décimales françaises, colonnes `identifiant_insa`, `code_etudiant`, `nom`, `prenom`, `note_brute`, `note_sur_20` puis `Q1..QN`.
+- `templates/qcm/prof/resultats.html` — synthèse en cartes, notes par élève, taux de réussite par question, bouton d'export.
+- `qcm/tests/test_resultats.py` — 18 tests : normalisation, barème, plancher 0, réponses papier, taux, vue et isolation.
+- `qcm/tests/test_exports.py` — 10 tests : BOM, en-têtes, valeurs, parsing, INSA vide/présent, absence d'énoncé, HTTP et isolation.
+
+Fichiers modifiés :
+- `qcm/views.py` — `resultats_vue` et `export_resultats_csv` (`Content-Disposition`).
+- `qcm/urls.py` — routes `.../resultats/` et `.../resultats/export.csv`.
+- `static/qcm/prof.css` — tables de résultats, notes colorées, défilement horizontal.
+- `templates/qcm/prof/pilotage.html` et `tableau_de_bord.html` — liens vers les résultats.
+- `TASKS.json`, `docs/ROADMAP.md`.
+
+Invariants couverts et vérifiés :
+- `INV-AUTH-02` : vues résultats et export protégées par session et `proprietaire` (302 anonyme, 404 autre professeur).
+- `INV-UI-02` : page métier dédiée avec `app.css` + `prof.css`, aucun `/admin/`.
+
+Résultats des commandes de validation (exit 0) :
+- `uv run pytest qcm/tests/test_resultats.py qcm/tests/test_exports.py -q` → 28 passed
+- `uv run ruff check .` → All checks passed!
+- `uv run pytest -q` → 474 passed
+- `uv run python manage.py makemigrations --check --dry-run` → No changes detected

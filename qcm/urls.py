@@ -109,6 +109,16 @@ urlpatterns = [
         name="qr_seance",
     ),
     path(
+        "prof/seance/<str:code_session>/resultats/",
+        views.resultats_vue,
+        name="resultats_seance",
+    ),
+    path(
+        "prof/seance/<str:code_session>/resultats/export.csv",
+        views.export_resultats_csv,
+        name="export_resultats_csv",
+    ),
+    path(
         "prof/seance/<str:code_session>/participants/<int:participant_pk>/reinitialiser/",
         views.reinitialiser_participant,
         name="reinitialiser_participant",

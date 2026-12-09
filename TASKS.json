@@ -165,7 +165,7 @@
     ],
     "description": "Implémenter `qcm/resultats.py` et la vue professeur de synthèse par séance (notes par élève, détail par question, taux de réussite par question) ainsi que `qcm/exports.py` générant l'export CSV UTF-8 avec BOM pour Excel (`identifiant_insa`, `code_etudiant`, `nom`, `prenom`, `note_brute`, `note_sur_20`, scores par question). Couvrir par `qcm/tests/test_resultats.py` et `qcm/tests/test_exports.py`.",
     "test_command": "uv run pytest qcm/tests/test_resultats.py qcm/tests/test_exports.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T17",

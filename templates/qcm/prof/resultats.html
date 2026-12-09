@@ -1,0 +1,121 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}Résultats — séance {{ seance.code_session }}{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+  <a href="{% url 'espace_professeur' %}">Tableau de bord</a>
+  <span aria-hidden="true">›</span>
+  <a href="{% url 'pilotage_seance' seance.code_session %}">Séance {{ seance.code_session }}</a>
+  <span aria-hidden="true">›</span>
+  <span>Résultats</span>
+</nav>
+
+<div class="entete-page">
+  <div>
+    <h1>Résultats — séance {{ seance.code_session }}</h1>
+    <p class="texte-secondaire">
+      {{ seance.quiz.titre }} — {{ seance.groupe.nom }}
+      <span class="badge badge--{{ seance.statut|lower }}">{{ seance.get_statut_display }}</span>
+    </p>
+  </div>
+  <div class="actions">
+    <a class="bouton" href="{% url 'pilotage_seance' seance.code_session %}">Pilotage</a>
+    <a class="bouton bouton--principal" href="{% url 'export_resultats_csv' seance.code_session %}">
+      Exporter le CSV INSA
+    </a>
+  </div>
+</div>
+
+<div class="grille-stats" aria-label="Synthèse">
+  <article class="carte carte-stat">
+    <span class="carte-stat__valeur">{{ resultats.nombre_participants }}</span>
+    <span class="carte-stat__libelle">Participant(s)</span>
+  </article>
+  <article class="carte carte-stat">
+    <span class="carte-stat__valeur">{{ resultats.nombre_questions }}</span>
+    <span class="carte-stat__libelle">Question(s)</span>
+  </article>
+</div>
+
+<section class="carte" aria-labelledby="titre-notes">
+  <h2 id="titre-notes">Notes par élève</h2>
+  {% if resultats.lignes %}
+    <div class="table-defilante">
+      <table class="table-resultats">
+        <thead>
+          <tr>
+            <th scope="col">Nom</th>
+            <th scope="col">Prénom</th>
+            <th scope="col">Code étudiant</th>
+            <th scope="col">INSA</th>
+            <th scope="col">Note brute</th>
+            <th scope="col">Note /20</th>
+            <th scope="col">Réponses</th>
+            {% for statistique in resultats.statistiques %}
+              <th scope="col">Q{{ forloop.counter }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for ligne in resultats.lignes %}
+            <tr>
+              <td>{{ ligne.student.nom }}</td>
+              <td>{{ ligne.student.prenom }}</td>
+              <td><code>{{ ligne.student.code_etudiant }}</code></td>
+              <td>{{ ligne.student.identifiant_insa|default:"—" }}</td>
+              <td class="note">{{ ligne.note_brute|floatformat:2 }}</td>
+              <td class="note note--forte">{{ ligne.note_sur_20|floatformat:2 }}</td>
+              <td>{{ ligne.nb_reponses }} / {{ resultats.nombre_questions }}</td>
+              {% for detail in ligne.detail %}
+                <td class="note {% if detail.score < 0 %}note--negative{% elif detail.score > 0 %}note--positive{% endif %}">
+                  {{ detail.score|floatformat:2 }}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="texte-secondaire">Aucun participant pour cette séance.</p>
+  {% endif %}
+</section>
+
+<section class="carte" aria-labelledby="titre-questions">
+  <h2 id="titre-questions">Réussite par question</h2>
+  {% if resultats.statistiques %}
+    <div class="table-defilante">
+      <table class="table-resultats">
+        <thead>
+          <tr>
+            <th scope="col">Question</th>
+            <th scope="col">Type</th>
+            <th scope="col">Répondants</th>
+            <th scope="col">Réussites</th>
+            <th scope="col">Taux</th>
+            <th scope="col">Moyenne</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for statistique in resultats.statistiques %}
+            <tr>
+              <td><span class="question-courte">{{ statistique.question.enonce }}</span></td>
+              <td>{{ statistique.question.get_type_question_display }}</td>
+              <td>{{ statistique.repondants }} / {{ resultats.nombre_participants }}</td>
+              <td>{{ statistique.reussites }}</td>
+              <td class="note">{{ statistique.taux_reussite|floatformat:1 }} %</td>
+              <td class="note">{{ statistique.moyenne|floatformat:2 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="texte-secondaire">Ce QCM ne contient aucune question.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -109,7 +109,7 @@ Objectif : livrer une interface complète, accessible et calibrée pour vidéopr
 
 Objectif : rendre les notes immédiatement exploitables par l'enseignant et couvrir les pannes de téléphone.
 
-- [ ] **T16 — Page Résultats et Export CSV INSA (`qcm/resultats.py`, `qcm/exports.py`)**
+- [x] **T16 — Page Résultats et Export CSV INSA (`qcm/resultats.py`, `qcm/exports.py`)**
   - Vue synthèse par séance (notes par élève, détail par question, taux de réussite par question).
   - Export CSV UTF-8 avec BOM incluant `identifiant_insa`, `code_etudiant`, `nom`, `prenom`, `note_brute`, `note_sur_20` et scores par question.
   - *Oracle :* `qcm/tests/test_resultats.py`, `qcm/tests/test_exports.py`.
@@ -141,5 +141,5 @@ Objectif : valider l'application de bout en bout comme un utilisateur réel avan
 | 3. Séance, Rotation & Sécurité | `T07` – `T09` | Terminé | 3 / 3 |
 | 4. API Temps Réel & Résilience | `T10` – `T11` | Terminé | 2 / 2 |
 | 5. Design System & UX/UI | `T12` – `T15` | Terminé | 4 / 4 |
-| 6. Résultats, Papier & Exports | `T16` – `T17` | En attente | 0 / 2 |
+| 6. Résultats, Papier & Exports | `T16` – `T17` | En cours | 1 / 2 |
 | 7. Recette E2E & Visuelle | `T18` | En attente | 0 / 1 |
