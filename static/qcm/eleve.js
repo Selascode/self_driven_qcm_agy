@@ -27,6 +27,7 @@
     symbole: "●",
     ends_at: app.dataset.endsAt || null,
     deja_affiche: app.dataset.dejaRepondu === "true",
+    expire: false,
   };
 
   var selection = [];
@@ -79,12 +80,20 @@
     }
   }
 
-  function afficherMessage(texte, visible) {
+  function afficherMessage(texte, visible, type) {
     if (!messageStatut) {
       return;
     }
     messageStatut.textContent = texte || "";
     messageStatut.hidden = !visible;
+    messageStatut.classList.remove(
+      "message-statut--succes",
+      "message-statut--alerte",
+      "message-statut--info"
+    );
+    if (type) {
+      messageStatut.classList.add("message-statut--" + type);
+    }
   }
 
   function afficherReseauHorsLigne(visible) {
@@ -122,6 +131,12 @@
     var restant = Math.max(0, Math.ceil((Date.parse(etat.ends_at) - Date.now()) / 1000));
     minuteur.textContent = restant + " s";
     minuteur.classList.toggle("minuteur-eleve__valeur--alerte", restant <= 10);
+    if (restant === 0 && etat.statut === "EN_COURS" && !etat.expire) {
+      etat.expire = true;
+      afficherEtat();
+    } else if (restant > 0) {
+      etat.expire = false;
+    }
   }
 
   function demarrerMinuteur() {
@@ -180,6 +195,9 @@
   }
 
   function afficherEtat() {
+    if (app.dataset) {
+      app.dataset.statut = etat.statut;
+    }
     if (messageEtat) {
       if (etat.statut === "ATTENTE") {
         messageEtat.textContent = "En attente du professeur";
@@ -193,8 +211,15 @@
     }
     rafraichirBadge();
 
+    var tempsEcoule =
+      etat.statut === "EN_COURS" &&
+      Boolean(etat.ends_at) &&
+      Date.parse(etat.ends_at) <= Date.now();
     var peutRepondre =
-      etat.statut === "EN_COURS" && !etat.deja_repondu && etat.nb_choix > 0;
+      etat.statut === "EN_COURS" &&
+      !etat.deja_repondu &&
+      etat.nb_choix > 0 &&
+      !tempsEcoule;
     if (peutRepondre && !etat.deja_affiche) {
       if (grille && grille.children.length !== etat.nb_choix) {
         construireBoutons();
@@ -203,11 +228,13 @@
     } else {
       basculerZoneSelection(false);
       if (etat.deja_repondu && etat.deja_affiche) {
-        afficherMessage("Réponse enregistrée", true);
+        afficherMessage("Réponse enregistrée", true, "succes");
       } else if (etat.statut === "TERMINEE") {
-        afficherMessage("Séance terminée", true);
+        afficherMessage("Séance terminée", true, "info");
       } else if (etat.statut === "PAUSE") {
-        afficherMessage("En attente de la reprise", true);
+        afficherMessage("En attente de la reprise", true, "info");
+      } else if (tempsEcoule) {
+        afficherMessage("Temps écoulé", true, "alerte");
       }
     }
   }
@@ -332,23 +359,23 @@
           etat.deja_repondu = true;
           etat.deja_affiche = true;
           afficherReseauHorsLigne(false);
-          afficherMessage("Réponse enregistrée", true);
+          afficherMessage("Réponse enregistrée", true, "succes");
           basculerZoneSelection(false);
           interrogerEtat();
         } else if (resultat.statut === 409) {
           retirerDeLaFile(pret.payload.id_client);
           etat.deja_repondu = true;
           etat.deja_affiche = true;
-          afficherMessage("Cette question a déjà été validée", true);
+          afficherMessage("Cette question a déjà été validée", true, "succes");
           basculerZoneSelection(false);
         } else if (resultat.statut === 410 || resultat.statut === 404) {
           retirerDeLaFile(pret.payload.id_client);
-          afficherMessage("Temps écoulé", true);
+          afficherMessage("Temps écoulé", true, "alerte");
           basculerZoneSelection(false);
           interrogerEtat();
         } else if (resultat.statut === 400) {
           retirerDeLaFile(pret.payload.id_client);
-          afficherMessage("Sélection refusée, recommencez", true);
+          afficherMessage("Sélection refusée, recommencez", true, "alerte");
           basculerZoneSelection(true);
         } else {
           planifierNouvelEssai(pret);
@@ -364,7 +391,7 @@
 
   function validerSelection() {
     if (selection.length === 0) {
-      afficherMessage("Choisissez au moins une lettre", true);
+      afficherMessage("Choisissez au moins une lettre", true, "alerte");
       return;
     }
     var payload = {
@@ -376,7 +403,7 @@
     var file = lireFile();
     file.push(element);
     ecrireFile(file);
-    afficherMessage("Envoi en cours", true);
+    afficherMessage("Envoi en cours", true, "info");
     traiterFile();
   }
 
@@ -405,4 +432,5 @@
   afficherEtat();
   traiterFile();
   interrogerEtat();
+  window.setInterval(traiterFile, 2000);
 })();

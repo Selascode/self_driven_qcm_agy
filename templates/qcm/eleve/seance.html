@@ -3,6 +3,10 @@
 
 {% block titre %}Séance {{ seance.code_session }} — QCM en direct{% endblock %}
 
+{% block classe_body %}page-eleve{% endblock %}
+{% block entete %}{% endblock %}
+{% block classe_main %}contenu-eleve{% endblock %}
+
 {% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/eleve.css' %}">{% endblock %}
 
 {% block contenu %}
@@ -42,11 +46,19 @@
   </p>
 
   <section id="ecran-etat" class="ecran-etat" aria-live="polite">
-    <p id="message-etat">En attente du professeur</p>
+    <p id="message-etat">
+      {% if etat_initial.statut == "ATTENTE" %}En attente du professeur
+      {% elif etat_initial.statut == "PAUSE" %}Séance en pause
+      {% elif etat_initial.statut == "TERMINEE" %}Séance terminée
+      {% else %}À vous de jouer{% endif %}
+    </p>
   </section>
 
-  <section id="zone-selection" class="zone-selection" aria-labelledby="titre-selection" hidden>
+  <section id="zone-selection" class="zone-selection" aria-labelledby="titre-selection" aria-describedby="consigne-selection" hidden>
     <h2 id="titre-selection" class="titre-selection">Votre sélection</h2>
+    <p id="consigne-selection" class="consigne-selection">
+      Touchez une ou plusieurs lettres puis validez.
+    </p>
     <div
       id="grille-choix"
       class="grille-choix"

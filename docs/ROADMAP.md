@@ -98,7 +98,7 @@ Objectif : livrer une interface complète, accessible et calibrée pour vidéopr
   - **Zéro bouton de pilotage** dans le DOM.
   - *Invariant :* `INV-UI-01`, `INV-UI-04`.
   - *Oracle :* `qcm/tests/test_accessibilite.py`, `qcm/tests/test_pilotage.py`.
-- [ ] **T15 — Interface Élève Mobile-first (`eleve.css`, `eleve.js`)**
+- [x] **T15 — Interface Élève Mobile-first (`eleve.css`, `eleve.js`)**
   - Parcours complet sur `100dvh` sans scroll horizontal, bandeau « Couleur + Symbole », boutons tactiles `A..F` ≥ `64px` (WCAG AA), gestion de tous les états (attente, répondu, expiré, terminé, hors-ligne).
   - *Invariants :* `INV-UI-03`, `INV-UI-04`.
   - *Oracle :* `qcm/tests/test_accessibilite.py`, `qcm/tests/test_api_eleve.py`.
@@ -140,6 +140,6 @@ Objectif : valider l'application de bout en bout comme un utilisateur réel avan
 | 2. Auth, Groupes & Banque | `T04` – `T06` | Terminé | 3 / 3 |
 | 3. Séance, Rotation & Sécurité | `T07` – `T09` | Terminé | 3 / 3 |
 | 4. API Temps Réel & Résilience | `T10` – `T11` | Terminé | 2 / 2 |
-| 5. Design System & UX/UI | `T12` – `T15` | En cours | 3 / 4 |
+| 5. Design System & UX/UI | `T12` – `T15` | Terminé | 4 / 4 |
 | 6. Résultats, Papier & Exports | `T16` – `T17` | En attente | 0 / 2 |
 | 7. Recette E2E & Visuelle | `T18` | En attente | 0 / 1 |

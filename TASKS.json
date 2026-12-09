@@ -154,7 +154,7 @@
     ],
     "description": "Finaliser la vue `GET /seance/<code_session>/` (`static/qcm/eleve.css`, `static/qcm/eleve.js`) mobile-first (`360px`–`430px`, `100dvh`, zéro scroll horizontal) : bandeau « Couleur + Symbole » avec `aria-label` et temps restant, boutons tactiles `A..F` >= `64px` (WCAG AA) sans énoncé ni texte de choix, retour visuel immédiat et gestion de tous les états (attente, répondu, expiré, terminé, hors-ligne). Ajouter les nouveaux tests dans `qcm/tests/test_eleve_ui.py` sans modifier les fichiers de test déjà commités, et valider avec `test_accessibilite.py` et `test_api_eleve.py`.",
     "test_command": "uv run pytest qcm/tests/test_eleve_ui.py qcm/tests/test_accessibilite.py qcm/tests/test_api_eleve.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T16",

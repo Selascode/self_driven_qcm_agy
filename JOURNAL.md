@@ -340,3 +340,25 @@ Résultats des commandes de validation (exit 0) :
 - `uv run ruff check .` → All checks passed!
 - `uv run pytest -q` → 427 passed
 - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+## [T15] Interface Élève Mobile-first (`eleve.css`, `eleve.js`) — 2026-12-09
+
+Fichiers créés :
+- `qcm/tests/test_eleve_ui.py` — 32 tests : page autonome sans navigation, bandeau couleur/symbole `aria-label`, états serveur (attente, pause, terminé, en cours), `deja_repondu`, CSS mobile-first, boutons `A..F`, file résiliente, zéro fuite.
+
+Fichiers modifiés :
+- `templates/qcm/eleve/seance.html` — page plein écran sans en-tête professeur, classe `body.page-eleve` / `main.contenu-eleve`, états initiaux rendus côté serveur, consigne de sélection, libellés accessibles.
+- `static/qcm/eleve.css` — `100dvh`, `overflow-x: hidden`, largeur 360–430 px, boutons `64×64`, grille tactile, variantes d'alerte/succès/info, `minuteur--alerte`, `prefers-reduced-motion`, support 320 px.
+- `static/qcm/eleve.js` — machine d'état complète (attente, pause, en cours, expiré, terminé, hors-ligne), expiration locale, classes de message, reprise périodique de la file toutes les 2 s, confirmation uniquement après HTTP `200`.
+
+Invariants couverts et vérifiés :
+- `INV-SEC-01` : aucun énoncé, texte de choix, indicateur de correction ni réponse dans le HTML/JS élève.
+- `INV-UI-03` : viewport mobile, `100dvh`, `overflow-x: hidden` et grilles `minmax(0, 1fr)`.
+- `INV-UI-04` : bandeau couleur + symbole + libellé textuel et `aria-label` ; boutons tactiles ≥ 64 px.
+- `INV-UI-02` : `app.css` + `eleve.css` chargées.
+
+Résultats des commandes de validation (exit 0) :
+- `uv run pytest qcm/tests/test_eleve_ui.py qcm/tests/test_accessibilite.py qcm/tests/test_api_eleve.py -q` → 59 passed
+- `uv run ruff check .` → All checks passed!
+- `uv run pytest -q` → 446 passed
+- `uv run python manage.py makemigrations --check --dry-run` → No changes detected
