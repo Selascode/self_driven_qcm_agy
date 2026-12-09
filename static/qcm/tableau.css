@@ -1,0 +1,313 @@
+/* Vue Tableau vidéoprojecteur 16:9 plein écran (T14, INV-UI-01).
+ * Aucun bouton de pilotage : uniquement l'affichage des questions, du
+ * minuteur, du compteur de réponses et du QR code de pré-séance.
+ */
+
+body.page-tableau {
+  margin: 0;
+  overflow: hidden;
+  background: var(--fond);
+}
+
+main.contenu-tableau {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.tableau {
+  width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 20px 16px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* --- Bandeau supérieur (≤ 12 % de la hauteur) --------------------------- */
+
+.bandeau-tableau {
+  flex: 0 0 12vh;
+  max-height: 12vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) auto auto auto;
+  align-items: center;
+  gap: 24px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.bandeau-tableau__identite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.bandeau-tableau__marque {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--texte-secondaire);
+}
+
+.bandeau-tableau__code {
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bandeau-tableau__etape {
+  font-size: 1.3rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bandeau-tableau__minuteur,
+.bandeau-tableau__compteur {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.1;
+}
+
+.bandeau-tableau__libelle {
+  font-size: 0.8rem;
+  color: var(--texte-secondaire);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.minuteur-tableau {
+  font-size: clamp(2.5rem, 4.4vw, 4rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--texte);
+}
+
+.minuteur-tableau--alerte {
+  color: #DC2626;
+  animation: pulsation-minuteur 1s ease-in-out infinite;
+}
+
+@keyframes pulsation-minuteur {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.04);
+  }
+}
+
+.compteur-reponses {
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+/* --- Grille adaptative -------------------------------------------------- */
+
+.grille-tableau {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  gap: 16px;
+  width: 100%;
+}
+
+.grille-tableau--1 {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+
+.grille-tableau--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr;
+}
+
+.grille-tableau--3,
+.grille-tableau--4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.carte-question {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-top: 6px solid var(--couleur-question);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+}
+
+.carte-question__bande {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--couleur-question);
+  color: #FFFFFF;
+}
+
+.carte-question__symbole {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.carte-question__couleur {
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.carte-question__corps {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  overflow: hidden;
+}
+
+.carte-question__enonce {
+  font-size: clamp(1.15rem, 1.9vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.grille-tableau--3 .carte-question__enonce,
+.grille-tableau--4 .carte-question__enonce {
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+}
+
+.carte-question__image {
+  max-width: 100%;
+  max-height: 24vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.carte-question__choix {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.choix-tableau {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: clamp(1rem, 1.55vw, 1.4rem);
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.grille-tableau--1 .choix-tableau {
+  font-size: clamp(1.15rem, 1.9vw, 1.7rem);
+}
+
+.choix-tableau__lettre {
+  flex: 0 0 auto;
+  width: 1.6em;
+  height: 1.6em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--fond);
+  border: 1px solid var(--bordure);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Pré-séance : QR code ------------------------------------------------ */
+
+.qr-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 6vw, 80px);
+  padding: 24px;
+}
+
+.qr-panel__texte {
+  max-width: 50vw;
+}
+
+.qr-panel__texte h1 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  margin-bottom: 8px;
+}
+
+.qr-panel__code {
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  margin: 0 0 12px;
+}
+
+.qr-panel__aide {
+  font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+  color: var(--texte-secondaire);
+}
+
+.qr-panel__url {
+  font-size: 0.95rem;
+  color: var(--texte-secondaire);
+  word-break: break-all;
+}
+
+.qr-panel__image {
+  width: min(38vh, 38vw);
+  height: auto;
+  border-radius: var(--rayon);
+  border: 1px solid var(--bordure);
+  background: #FFFFFF;
+  padding: 12px;
+}
+
+.tableau-vide {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: var(--texte-secondaire);
+}
+
+@media (max-width: 900px) {
+  .bandeau-tableau {
+    grid-template-columns: 1fr auto auto;
+    gap: 12px;
+  }
+
+  .bandeau-tableau__etape {
+    display: none;
+  }
+
+  .carte-question__choix {
+    grid-template-columns: 1fr;
+  }
+}

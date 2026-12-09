@@ -94,6 +94,21 @@ urlpatterns = [
         name="etat_participants_seance",
     ),
     path(
+        "prof/seance/<str:code_session>/tableau/",
+        views.tableau_seance,
+        name="tableau_seance",
+    ),
+    path(
+        "prof/seance/<str:code_session>/tableau/etat/",
+        views.etat_tableau_seance,
+        name="etat_tableau_seance",
+    ),
+    path(
+        "prof/seance/<str:code_session>/qr.png",
+        views.qr_seance,
+        name="qr_seance",
+    ),
+    path(
         "prof/seance/<str:code_session>/participants/<int:participant_pk>/reinitialiser/",
         views.reinitialiser_participant,
         name="reinitialiser_participant",

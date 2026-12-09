@@ -1,0 +1,117 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}Tableau — séance {{ seance.code_session }}{% endblock %}
+
+{% block classe_body %}page-tableau{% endblock %}
+{% block entete %}{% endblock %}
+{% block classe_main %}contenu-tableau{% endblock %}
+
+{% block feuilles %}
+<link rel="stylesheet" href="{% static 'qcm/katex/katex.min.css' %}">
+<link rel="stylesheet" href="{% static 'qcm/tableau.css' %}">
+{% endblock %}
+
+{% block contenu %}
+<div
+  id="tableau"
+  class="tableau"
+  data-etat-url="{% url 'etat_tableau_seance' seance.code_session %}"
+  data-statut="{{ seance.statut }}"
+  data-step-index="{{ seance.etape_courante_index }}"
+  data-nb-questions="{{ nombre_questions }}"
+  data-ends-at="{{ ends_at_iso }}"
+>
+  <header class="bandeau-tableau">
+    <div class="bandeau-tableau__identite">
+      <span class="bandeau-tableau__marque">QCM en direct</span>
+      <span class="bandeau-tableau__code">Séance {{ seance.code_session }}</span>
+      <span class="badge badge--{{ seance.statut|lower }}">{{ seance.get_statut_display }}</span>
+    </div>
+
+    <div class="bandeau-tableau__etape">
+      Étape <strong>{{ seance.etape_courante_index|add:1 }}</strong> / {{ nombre_etapes|default:1 }}
+    </div>
+
+    <div class="bandeau-tableau__minuteur">
+      <span class="bandeau-tableau__libelle">Temps restant</span>
+      <strong id="minuteur-tableau" class="minuteur-tableau" aria-live="polite">--</strong>
+    </div>
+
+    <div class="bandeau-tableau__compteur">
+      <span class="bandeau-tableau__libelle">Réponses</span>
+      <strong id="compteur-reponses" class="compteur-reponses" aria-live="polite">
+        {{ nombre_reponses }} / {{ total_participants }}
+      </strong>
+    </div>
+  </header>
+
+  {% if seance.statut == "ATTENTE" %}
+    <section class="qr-panel" aria-labelledby="titre-qr">
+      <div class="qr-panel__texte">
+        <h1 id="titre-qr">Rejoignez la séance</h1>
+        <p class="qr-panel__code">{{ seance.code_session }}</p>
+        <p class="qr-panel__aide">
+          Scannez le QR code ou saisissez le code sur la page d'accueil.
+        </p>
+        <p class="qr-panel__url">{{ url_qr }}</p>
+      </div>
+      <img
+        class="qr-panel__image"
+        src="{% url 'qr_seance' seance.code_session %}"
+        alt="QR code de connexion à la séance {{ seance.code_session }}"
+        width="360"
+        height="360"
+      >
+    </section>
+  {% else %}
+    {% if cartes %}
+      <section
+        class="grille-tableau grille-tableau--{{ nombre_questions }}"
+        aria-label="Questions de l'étape en cours"
+      >
+        {% for carte in cartes %}
+          <article
+            class="carte-question"
+            style="--couleur-question: {{ carte.couleur.hex }};"
+            aria-label="Question {{ forloop.counter }} — {{ carte.couleur.aria_label }}"
+          >
+            <div class="carte-question__bande">
+              <span class="carte-question__symbole" aria-hidden="true">{{ carte.couleur.symbole }}</span>
+              <span class="carte-question__couleur">{{ carte.couleur.nom }}</span>
+              <span class="sr-only">{{ carte.couleur.aria_label }}</span>
+            </div>
+            <div class="carte-question__corps">
+              <div class="carte-question__enonce" data-katex>{{ carte.question.enonce }}</div>
+              {% if carte.question.image %}
+                <img
+                  class="carte-question__image"
+                  src="{{ carte.question.image.url }}"
+                  alt="Illustration de la question {{ forloop.counter }}"
+                >
+              {% endif %}
+              <ul class="carte-question__choix">
+                {% for choix in carte.choix %}
+                  <li class="choix-tableau">
+                    <span class="choix-tableau__lettre" aria-hidden="true">{{ choix.lettre }}</span>
+                    <span class="choix-tableau__texte" data-katex>{{ choix.texte }}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </article>
+        {% endfor %}
+      </section>
+    {% else %}
+      <section class="tableau-vide">
+        <p>Aucune question pour cette étape.</p>
+      </section>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'qcm/katex/katex.min.js' %}" defer></script>
+<script src="{% static 'qcm/tableau.js' %}" defer></script>
+{% endblock %}

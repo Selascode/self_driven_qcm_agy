@@ -312,3 +312,31 @@ Résultats des commandes de validation (exit 0) :
 - `uv run ruff check .` → All checks passed!
 - `uv run pytest -q` → 399 passed
 - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+## [T14] Vue Tableau Vidéoprojecteur plein écran (`tableau.css`, `tableau.js`) — 2026-12-09
+
+Fichiers créés :
+- `templates/qcm/prof/tableau.html` — vue plein écran sans en-tête ni bouton : bandeau ≤ 12 %, grille adaptative, cartes colorées, QR de pré-séance, minuteur et compteur.
+- `static/qcm/tableau.css` — 16:9 `100vw`/`100vh`, zéro débordement, grilles 1/2/2×2, bordure `6px`, minuteur géant avec alerte pulsée, QR.
+- `static/qcm/tableau.js` — minuteur 250 ms, polling 2 s, compteur `X / Y`, rechargement au changement d'étape/statut, rendu KaTeX sécurisé.
+- `static/qcm/katex/` — distribution KaTeX 0.16.11 locale (`katex.min.css`, `katex.min.js`, 20 polices woff2).
+- `qcm/tests/test_tableau_ui.py` — 34 tests : accès, plein écran, absence de bouton (`INV-UI-01`), grilles 1–4, couleurs/symboles `aria-label`, KaTeX, image, QR, compteur, endpoint.
+
+Fichiers modifiés :
+- `qcm/views.py` — `tableau_seance`, `etat_tableau_seance`, `qr_seance` et helper `_step_courant`.
+- `qcm/urls.py` — routes `.../tableau/`, `.../tableau/etat/` et `.../qr.png`.
+- `templates/qcm/base.html` — blocs `entete`, `classe_body`, `classe_main` pour permettre un affichage plein écran sans navigation.
+- `templates/qcm/prof/pilotage.html` et `tableau_de_bord.html` — lien vers la vue Tableau.
+- `config/urls.py` — service des médias en `DEBUG` (images de questions).
+- `TASKS.json`, `docs/ROADMAP.md`.
+
+Invariants couverts et vérifiés :
+- `INV-UI-01` : zéro `<button>`, `<form>` ni URL d'action de pilotage dans le DOM du Tableau.
+- `INV-UI-04` : chaque carte porte sa couleur canonique, son symbole et un `aria-label` complet.
+- `INV-UI-02` : `app.css` + `tableau.css` (+ KaTeX) chargées sur la vue.
+
+Résultats des commandes de validation (exit 0) :
+- `uv run pytest qcm/tests/test_tableau_ui.py qcm/tests/test_accessibilite.py qcm/tests/test_pilotage.py -q` → 74 passed
+- `uv run ruff check .` → All checks passed!
+- `uv run pytest -q` → 427 passed
+- `uv run python manage.py makemigrations --check --dry-run` → No changes detected

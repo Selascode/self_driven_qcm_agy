@@ -141,7 +141,7 @@
     ],
     "description": "Implémenter la vue `GET /prof/seance/<code_session>/tableau/` (`static/qcm/tableau.css`, `static/qcm/tableau.js`) plein écran 16:9 (`100vw`, `100vh` sans scroll vertical) : grille adaptative 1, 2 ou 2×2 questions, bordure `6px` + badge symbole (`● ▲ ■ ◆`) + `aria-label`, rendu KaTeX et images, bandeau supérieur ≤ 12% avec minuteur géant (alerte < 10 s), compteur de réponses `X / Y` et QR code pré-séance. Garantir zéro bouton de pilotage dans le DOM (`INV-UI-01`). Ajouter les nouveaux tests dans `qcm/tests/test_tableau_ui.py` sans modifier les fichiers de test déjà commités, et valider avec `test_accessibilite.py` et `test_pilotage.py`.",
     "test_command": "uv run pytest qcm/tests/test_tableau_ui.py qcm/tests/test_accessibilite.py qcm/tests/test_pilotage.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T15",

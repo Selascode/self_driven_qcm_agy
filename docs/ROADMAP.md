@@ -93,7 +93,7 @@ Objectif : livrer une interface complète, accessible et calibrée pour vidéopr
 - [x] **T13 — Espace Professeur & Écran Pré-séance temps réel (`prof.css`, `participants.js`)**
   - Tableau de bord, gestion des QCM/Groupes, vue de pilotage de séance et grille pré-séance (vignettes élèves passant au vert en direct par polling + bouton reset appareil).
   - *Oracle :* `qcm/tests/test_pilotage.py`, `qcm/tests/test_participants.py`.
-- [ ] **T14 — Vue Tableau Vidéoprojecteur plein écran (`tableau.css`, `tableau.js`)**
+- [x] **T14 — Vue Tableau Vidéoprojecteur plein écran (`tableau.css`, `tableau.js`)**
   - Affichage 100 % largeur (grille 1, 2 ou 2×2 sans scroll vertical), bande couleur + symbole, rendu KaTeX et images, minuteur géant (alerte < 10 s), compteur de réponses, QR code en pré-séance.
   - **Zéro bouton de pilotage** dans le DOM.
   - *Invariant :* `INV-UI-01`, `INV-UI-04`.
@@ -140,6 +140,6 @@ Objectif : valider l'application de bout en bout comme un utilisateur réel avan
 | 2. Auth, Groupes & Banque | `T04` – `T06` | Terminé | 3 / 3 |
 | 3. Séance, Rotation & Sécurité | `T07` – `T09` | Terminé | 3 / 3 |
 | 4. API Temps Réel & Résilience | `T10` – `T11` | Terminé | 2 / 2 |
-| 5. Design System & UX/UI | `T12` – `T15` | En cours | 2 / 4 |
+| 5. Design System & UX/UI | `T12` – `T15` | En cours | 3 / 4 |
 | 6. Résultats, Papier & Exports | `T16` – `T17` | En attente | 0 / 2 |
 | 7. Recette E2E & Visuelle | `T18` | En attente | 0 / 1 |

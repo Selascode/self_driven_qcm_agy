@@ -6,12 +6,12 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import ValidationError
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
-from qcm.couleurs import NB_COULEURS
+from qcm.couleurs import NB_COULEURS, PALETTE
 from qcm.couleurs import couleur as couleur_canonique
 from qcm.forms import (
     GroupeForm,
@@ -23,7 +23,7 @@ from qcm.forms import (
     SessionForm,
     StudentForm,
 )
-from qcm.models import Groupe, Question, QuestionSet, Quiz, Session, Student
+from qcm.models import Answer, Groupe, Question, QuestionSet, Quiz, Session, Student
 from qcm.securite import objet_du_proprietaire_ou_404
 from qcm.services import (
     COOKIE_APPAREIL,
@@ -36,8 +36,11 @@ from qcm.services import (
     importer_participants,
     importer_questions,
     pilotage,
+    qr_seance_png,
+    questions_etape,
     reinitialiser_appareil,
     synchroniser_choix,
+    url_connexion,
 )
 from qcm.services.auth_eleve import (
     jeton_du_cookie,
@@ -761,3 +764,80 @@ def action_seance(request, code_session, action):
     except ValidationError as exc:
         messages.error(request, "; ".join(exc.messages))
     return redirect("pilotage_seance", code_session=session.code_session)
+
+
+# --- Vue Tableau vidéoprojecteur (T14, INV-UI-01) -----------------------------
+
+
+def _step_courant(session):
+    """Étape active de la séance, ou `None`."""
+    return session.steps.filter(index=session.etape_courante_index).first()
+
+
+@login_required
+def tableau_seance(request, code_session):
+    """Vue plein écran de projection : questions, couleurs, minuteur, compteur.
+
+    Aucun bouton de pilotage n'est rendu dans cette page (`INV-UI-01`) : les
+    actions professeur restent sur `/prof/seance/<code>/`.
+    """
+    session = _seance_du_professeur(request, code_session)
+    pilotage.actualiser_etat(session)
+    session.refresh_from_db()
+
+    step = _step_courant(session)
+    cartes = []
+    if step is not None:
+        for local, question in enumerate(questions_etape(step)):
+            cartes.append(
+                {
+                    "question": question,
+                    "couleur": PALETTE[local % NB_COULEURS],
+                    "choix": list(question.choices.order_by("ordre", "pk")),
+                }
+            )
+
+    reponses = Answer.objects.filter(step=step).count() if step is not None else 0
+    context = {
+        "seance": session,
+        "step": step,
+        "cartes": cartes,
+        "nombre_questions": len(cartes),
+        "nombre_etapes": pilotage.nombre_etapes(session),
+        "nombre_reponses": reponses,
+        "ends_at_iso": session.ends_at.isoformat() if session.ends_at else "",
+        "total_participants": session.participants.count(),
+        "url_qr": url_connexion(request, session),
+        "qr_url": reverse("qr_seance", args=[session.code_session]),
+    }
+    return render(request, "qcm/prof/tableau.html", context)
+
+
+@login_required
+@require_GET
+def etat_tableau_seance(request, code_session):
+    """État temps réel du tableau : minuteur, étape et compteur de réponses."""
+    session = _seance_du_professeur(request, code_session)
+    pilotage.actualiser_etat(session)
+    session.refresh_from_db()
+    step = _step_courant(session)
+    return JsonResponse(
+        {
+            "statut": session.statut,
+            "step_index": session.etape_courante_index,
+            "nombre_etapes": pilotage.nombre_etapes(session),
+            "ends_at": session.ends_at.isoformat() if session.ends_at else None,
+            "reponses": Answer.objects.filter(step=step).count()
+            if step is not None
+            else 0,
+            "total": session.participants.count(),
+        }
+    )
+
+
+@login_required
+@require_GET
+def qr_seance(request, code_session):
+    """QR code PNG de connexion à la séance (professeur propriétaire)."""
+    session = _seance_du_professeur(request, code_session)
+    return HttpResponse(qr_seance_png(request, session), content_type="image/png")

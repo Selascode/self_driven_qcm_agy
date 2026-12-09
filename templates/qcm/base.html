@@ -9,7 +9,8 @@
   {% block styles %}{% endblock %}
   {% block feuilles %}{% endblock %}
 </head>
-<body>
+<body class="{% block classe_body %}{% endblock %}">
+  {% block entete %}
   <a class="lien-evitement" href="#contenu">Aller au contenu principal</a>
   <header class="barre-nav">
     <a class="barre-nav__marque" href="{% url 'accueil' %}">QCM en direct</a>
@@ -34,7 +35,8 @@
       {% endif %}
     </nav>
   </header>
-  <main class="contenu" id="contenu">
+  {% endblock %}
+  <main class="{% block classe_main %}contenu{% endblock %}" id="contenu">
     {% if messages %}
       <ul class="messages" aria-live="polite">
         {% for message in messages %}
