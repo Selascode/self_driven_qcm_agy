@@ -1,0 +1,43 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}Pré-séance {{ seance.code_session }}{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <h1>Pré-séance {{ seance.code_session }}</h1>
+  <span class="badge badge--{{ seance.statut|lower }}">{{ seance.get_statut_display }}</span>
+</div>
+
+{% if messages %}
+<ul class="messages">
+  {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
+</ul>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-participants">
+  <h2 id="titre-participants">Participants ({{ participants|length }})</h2>
+  <ul class="grille-participants">
+    {% for participant in participants %}
+    <li class="vignette-participant {% if participant.connecte %}vignette-participant--connecte{% endif %}">
+      <span class="nom-participant">{{ participant.student.prenom }} {{ participant.student.nom }}</span>
+      <span class="code-participant">{{ participant.student.code_etudiant }}</span>
+      <span class="etat-participant">
+        {% if participant.connecte %}Connecté{% else %}En attente{% endif %}
+      </span>
+      <form method="post" action="{% url 'reinitialiser_participant' seance.code_session participant.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="bouton bouton--danger"
+          onclick="return confirm('Réinitialiser l\'appareil de cet élève ?');">Réinitialiser l'appareil</button>
+      </form>
+    </li>
+    {% empty %}
+    <li class="texte-secondaire">Aucun participant.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<p><a class="bouton" href="{% url 'pilotage_seance' seance.code_session %}">Retour au pilotage</a></p>
+{% endblock %}

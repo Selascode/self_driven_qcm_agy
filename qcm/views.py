@@ -1,4 +1,4 @@
-"""Vues publiques et espace professeur (tickets T04, T05)."""
+"""Vues publiques et espace professeur (tickets T04, T05, T08, T09)."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -6,6 +6,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from qcm.forms import (
@@ -14,17 +15,28 @@ from qcm.forms import (
     QuestionSetForm,
     QuizCompositionForm,
     QuizForm,
+    RejoindreForm,
     StudentForm,
 )
 from qcm.models import Groupe, Question, QuestionSet, Quiz, Session, Student
 from qcm.securite import objet_du_proprietaire_ou_404
 from qcm.services import (
+    COOKIE_APPAREIL,
+    DUREE_COOKIE_SECONDES,
+    ErreurAccesEleve,
+    connecter_eleve,
     definir_composition,
     generer_code_etudiant,
     importer_participants,
     importer_questions,
     pilotage,
+    reinitialiser_appareil,
     synchroniser_choix,
+)
+from qcm.services.auth_eleve import (
+    jeton_du_cookie,
+    participant_du_cookie,
+    student_de_la_seance,
 )
 from qcm.services.pilotage import SECONDES_AJOUT_DEFAUT as AJOUT_TEMPS_SECONDES
 
@@ -34,9 +46,112 @@ def accueil(request):
     return render(request, "qcm/accueil.html")
 
 
+def _poser_cookie_appareil(response, jeton):
+    """Dépose le cookie d'appareil signé `HttpOnly`, `SameSite=Lax`."""
+    response.set_cookie(
+        COOKIE_APPAREIL,
+        jeton,
+        max_age=DUREE_COOKIE_SECONDES,
+        httponly=True,
+        samesite="Lax",
+    )
+    return response
+
+
+def _seance_par_code(code_session):
+    """Séance correspondant au code affiché, ou erreur élève explicite `404`."""
+    seance = Session.objects.select_related("groupe").filter(code_session=code_session).first()
+    if seance is None:
+        raise ErreurAccesEleve("Séance introuvable : vérifiez le code.", statut=404)
+    return seance
+
+
 def rejoindre(request):
-    """Point d'entrée public pour rejoindre une séance (implémenté en T09)."""
-    return render(request, "qcm/rejoindre.html")
+    """Connexion élève : lie l'élève et la séance à un appareil (`INV-SEC`).
+
+    GET affiche le formulaire (pré-rempli par `?code=`). POST valide le code de
+    séance et le `code_etudiant`, verrouille l'appareil par un cookie `HttpOnly`
+    et redirige vers la vue élève. Toute prise de contrôle concurrente est
+    refusée par un `HTTP 403` (rendu avec le message explicite).
+    """
+    form = RejoindreForm(request.POST or None, initial=_code_initial(request))
+    if request.method != "POST" or not form.is_valid():
+        return render(request, "qcm/rejoindre.html", {"form": form})
+
+    try:
+        seance = _seance_par_code(form.cleaned_data["code_session"])
+        if student_de_la_seance(seance, form.cleaned_data["code_etudiant"]) is None:
+            raise ErreurAccesEleve("Code étudiant inconnu pour cette séance.", statut=404)
+        participant, jeton, _ = connecter_eleve(
+            seance,
+            form.cleaned_data["code_etudiant"],
+            jeton_du_cookie(request),
+        )
+    except ErreurAccesEleve as exc:
+        return render(
+            request,
+            "qcm/rejoindre.html",
+            {"form": form, "erreur": exc.message},
+            status=exc.statut,
+        )
+
+    response = redirect("seance_eleve", code_session=seance.code_session)
+    return _poser_cookie_appareil(response, jeton)
+
+
+def _code_initial(request):
+    """Valeur initiale du champ séance issue du QR code (`?code=`)."""
+    code = (request.GET.get("code") or "").strip().upper()
+    return {"code_session": code} if code else {}
+
+
+def seance_eleve(request, code_session):
+    """Vue d'accueil élève : vérifie l'appareil puis affiche son état courant."""
+    try:
+        seance = _seance_par_code(code_session)
+    except ErreurAccesEleve as exc:
+        raise Http404(exc.message) from exc
+    participant = participant_du_cookie(request, seance)
+    if participant is None:
+        return redirect(f"{reverse('rejoindre')}?code={seance.code_session}")
+    return render(
+        request,
+        "qcm/eleve/seance.html",
+        {"seance": seance, "participant": participant},
+    )
+
+
+# --- Pré-séance professeur : participants et réinitialisation d'appareil (T09) -
+
+
+@login_required
+def participants_seance(request, code_session):
+    """Vue pré-séance : grille des élèves et bouton de réinitialisation d'appareil."""
+    seance = _seance_du_professeur(request, code_session)
+    context = {
+        "seance": seance,
+        "participants": seance.participants.select_related("student").order_by(
+            "student__nom", "student__prenom"
+        ),
+    }
+    return render(request, "qcm/prof/participants.html", context)
+
+
+@login_required
+@require_POST
+def reinitialiser_participant(request, code_session, participant_pk):
+    """Réinitialise l'appareil d'un participant (libère une nouvelle connexion)."""
+    seance = _seance_du_professeur(request, code_session)
+    participant = get_object_or_404(
+        seance.participants.select_related("student"), pk=participant_pk
+    )
+    reinitialiser_appareil(participant)
+    messages.success(
+        request,
+        f"Appareil réinitialisé pour {participant.student.prenom} "
+        f"{participant.student.nom}.",
+    )
+    return redirect("participants_seance", code_session=seance.code_session)
 
 
 class LoginProfesseurView(LoginView):

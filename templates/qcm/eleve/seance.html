@@ -1,0 +1,14 @@
+{% extends "qcm/base.html" %}
+
+{% block titre %}Séance {{ seance.code_session }} — QCM en direct{% endblock %}
+
+{% block contenu %}
+<section class="carte" aria-labelledby="titre-seance">
+  <h1 id="titre-seance">Séance {{ seance.code_session }}</h1>
+  <p>Bonjour {{ participant.student.prenom }} {{ participant.student.nom }}.</p>
+  <p class="texte-secondaire">
+    Vous êtes connecté sur cet appareil. Statut de la séance :
+    <strong>{{ seance.get_statut_display }}</strong>.
+  </p>
+</section>
+{% endblock %}

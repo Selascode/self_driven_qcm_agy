@@ -86,7 +86,7 @@
     ],
     "description": "Implémenter `/rejoindre/` et la liaison première connexion élève (`code_etudiant` + `Session`) <-> jeton aléatoire signé (`Participant.cookie_appareil`, `connecte=True`) déposé en cookie `HttpOnly` (`SameSite=Lax`). Refuser avec HTTP 403 et message explicite toute connexion concurrente depuis un autre appareil ou tout changement d'élève sur le même appareil ; supporter la reconnexion avec le bon cookie et l'action professeur de réinitialisation d'appareil. Couvrir par `qcm/tests/test_auth_eleve.py` et `qcm/tests/test_participants.py`.",
     "test_command": "uv run pytest qcm/tests/test_auth_eleve.py qcm/tests/test_participants.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T10",

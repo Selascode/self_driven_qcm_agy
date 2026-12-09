@@ -3,6 +3,7 @@
 from django import forms
 
 from qcm.models import (
+    CODE_SESSION_VALIDATOR,
     Groupe,
     Question,
     QuestionSet,
@@ -11,6 +12,40 @@ from qcm.models import (
 )
 
 NB_CHOIX_MAX = 6
+
+
+class RejoindreForm(forms.Form):
+    """Connexion élève : code de séance et `code_etudiant` lisible."""
+
+    code_session = forms.CharField(
+        max_length=6,
+        label="Code de séance",
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "ABC123",
+                "autocomplete": "off",
+                "autocapitalize": "characters",
+            }
+        ),
+    )
+    code_etudiant = forms.CharField(
+        max_length=64,
+        label="Code étudiant",
+        widget=forms.TextInput(
+            attrs={"placeholder": "MARIE-DUP33", "autocomplete": "off"}
+        ),
+    )
+
+    def clean_code_session(self):
+        code = (self.cleaned_data.get("code_session") or "").strip().upper()
+        CODE_SESSION_VALIDATOR(code)
+        return code
+
+    def clean_code_etudiant(self):
+        code = (self.cleaned_data.get("code_etudiant") or "").strip()
+        if not code:
+            raise forms.ValidationError("Le code étudiant est obligatoire.")
+        return code
 
 
 class GroupeForm(forms.ModelForm):

@@ -210,3 +210,5 @@ Résultats des commandes de validation (exit 0) :
 - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
 
 - [2026-12-09 01:21:08] [T08] Machine à états de séance & Contrôles professeur — Validé automatiquement (316.4s).
+
+- [2026-12-09 01:41:53] [T09] Connexion Élève et Verrouillage par Cookie HttpOnly — Validé automatiquement (644.9s).

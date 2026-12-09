@@ -5,7 +5,26 @@
 {% block contenu %}
 <section class="carte" aria-labelledby="titre-rejoindre">
   <h1 id="titre-rejoindre">Rejoindre une séance</h1>
-  <p>La saisie du code de séance sera disponible dans une prochaine étape.</p>
-  <p><a class="bouton" href="/">Retour à l'accueil</a></p>
+
+  {% if erreur %}
+  <p class="erreur" role="alert">{{ erreur }}</p>
+  {% endif %}
+
+  <form method="post" action="{% url 'rejoindre' %}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="erreur" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+    <p>
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<span class="erreur" role="alert">{{ error }}</span>{% endfor %}
+    </p>
+    {% endfor %}
+    <button type="submit" class="bouton bouton--principal">Rejoindre</button>
+  </form>
+
+  <p class="texte-secondaire"><a href="/">Retour à l'accueil</a></p>
 </section>
 {% endblock %}

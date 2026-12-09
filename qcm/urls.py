@@ -7,6 +7,7 @@ from qcm import views
 urlpatterns = [
     path("", views.accueil, name="accueil"),
     path("rejoindre/", views.rejoindre, name="rejoindre"),
+    path("seance/<str:code_session>/", views.seance_eleve, name="seance_eleve"),
     path("accounts/login/", views.LoginProfesseurView.as_view(), name="login"),
     path("accounts/logout/", views.LogoutProfesseurView.as_view(), name="logout"),
     path("prof/", views.espace_professeur, name="espace_professeur"),
@@ -66,6 +67,16 @@ urlpatterns = [
         "prof/seance/<str:code_session>/",
         views.pilotage_seance,
         name="pilotage_seance",
+    ),
+    path(
+        "prof/seance/<str:code_session>/participants/",
+        views.participants_seance,
+        name="participants_seance",
+    ),
+    path(
+        "prof/seance/<str:code_session>/participants/<int:participant_pk>/reinitialiser/",
+        views.reinitialiser_participant,
+        name="reinitialiser_participant",
     ),
     path(
         "prof/seance/<str:code_session>/<str:action>/",

@@ -8,7 +8,10 @@
 {% block contenu %}
 <div class="entete-page">
   <h1>Séance {{ seance.code_session }}</h1>
-  <span class="badge badge--{{ seance.statut|lower }}">{{ seance.get_statut_display }}</span>
+  <div class="actions">
+    <a class="bouton" href="{% url 'participants_seance' seance.code_session %}">Participants</a>
+    <span class="badge badge--{{ seance.statut|lower }}">{{ seance.get_statut_display }}</span>
+  </div>
 </div>
 
 {% if messages %}

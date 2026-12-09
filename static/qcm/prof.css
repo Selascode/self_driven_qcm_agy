@@ -95,3 +95,32 @@ form.inline { display: inline; }
 
 .liste-participants { list-style: none; padding: 0; margin: 0; }
 .liste-participants li { padding: 8px 0; border-bottom: 1px solid var(--bordure); }
+
+.grille-participants {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.vignette-participant {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--bordure);
+  border-left: 6px solid #94A3B8;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.vignette-participant--connecte { border-left-color: var(--succes); }
+
+.nom-participant { font-weight: 700; }
+.code-participant { font-variant-numeric: tabular-nums; color: var(--texte-secondaire); }
+.etat-participant { font-size: 0.85rem; color: var(--texte-secondaire); }
+.vignette-participant--connecte .etat-participant { color: #14532D; font-weight: 700; }
+.vignette-participant form.inline,
+.vignette-participant form { margin-top: 6px; }

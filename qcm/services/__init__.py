@@ -1,5 +1,17 @@
 """Services métier réutilisables par les vues et les commandes `manage.py`."""
 
+from qcm.services import auth_eleve
+from qcm.services.auth_eleve import (
+    COOKIE_APPAREIL,
+    DUREE_COOKIE_SECONDES,
+    ErreurAccesEleve,
+    connecter_eleve,
+    generer_jeton_appareil,
+    jeton_du_cookie,
+    participant_du_cookie,
+    reinitialiser_appareil,
+    student_de_la_seance,
+)
 from qcm.services.banque import (
     ResultatImportQuestions,
     definir_composition,
@@ -23,21 +35,31 @@ from qcm.services.seance import (
 )
 
 __all__ = [
+    "COOKIE_APPAREIL",
+    "DUREE_COOKIE_SECONDES",
+    "ErreurAccesEleve",
     "ResultatImport",
     "ResultatImportQuestions",
+    "auth_eleve",
+    "connecter_eleve",
     "couleur_index_pour_etape",
     "creer_seance",
     "decouper_en_blocs",
     "definir_composition",
     "generer_code_etudiant",
     "generer_code_session",
+    "generer_jeton_appareil",
     "generer_qr_png",
     "importer_participants",
     "importer_questions",
     "index_local_etape",
+    "jeton_du_cookie",
+    "participant_du_cookie",
     "qr_seance_png",
     "question_pour_participant",
     "questions_etape",
+    "reinitialiser_appareil",
+    "student_de_la_seance",
     "synchroniser_choix",
     "url_connexion",
 ]
