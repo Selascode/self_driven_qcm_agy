@@ -66,7 +66,7 @@
     ],
     "description": "Implémenter la création de `Session` (`code_session` 6 caractères alphanumériques majuscules), le partitionnement des questions du `Quiz` en blocs consécutifs de taille max 4, la génération des `Step` ($T_k$ étapes par bloc $B_k$), la création équilibrée des `Participant` (`couleur_base_index`) et l'attribution déterministe `(i_p + r) mod T_k` garantissant que chaque élève répond exactement une fois à chaque question du bloc (`INV-ROT-01`). Générer le QR code utilisant l'IP LAN réelle (`ALLOWED_HOSTS` configuré). Couvrir par `qcm/tests/test_repartition.py` et `qcm/tests/test_qr_url.py`.",
     "test_command": "uv run pytest qcm/tests/test_repartition.py qcm/tests/test_qr_url.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T08",

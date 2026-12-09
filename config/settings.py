@@ -3,6 +3,8 @@
 import os
 from pathlib import Path
 
+from config.reseau import ip_lan
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get(
@@ -12,9 +14,21 @@ SECRET_KEY = os.environ.get(
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
-ALLOWED_HOSTS = os.environ.get(
-    "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]"
-).split(",")
+ALLOWED_HOSTS = [
+    hote.strip()
+    for hote in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]"
+    ).split(",")
+    if hote.strip()
+]
+
+# Le QR code de connexion vise l'IP LAN réelle (SPEC.md §7). On l'autorise donc,
+# avec et sans port, dès qu'elle est détectable sur l'interface réseau active.
+_IP_LAN = ip_lan()
+if _IP_LAN:
+    for _hote in (_IP_LAN, f"{_IP_LAN}:8000"):
+        if _hote not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_hote)
 
 INSTALLED_APPS = [
     "django.contrib.admin",

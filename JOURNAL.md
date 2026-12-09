@@ -162,3 +162,27 @@ Résultats des commandes de validation :
 - [2026-12-09 00:58:42] [T05] Gestion des Groupes, Élèves et Imports (Web + CLI) — Validé automatiquement (284.2s).
 
 - [2026-12-09 01:09:15] [T06] Banque de questions (QuestionSet) et Composition de Quiz — Validé automatiquement (632.9s).
+
+## [T07] Algorithme de Rotation par Blocs & Création de séance — 2026-12-09
+
+Fichiers créés :
+- `config/reseau.py` — détection de l'IP LAN réelle (`ip_lan()`, sonde UDP sans paquet, retourne `None` si hors réseau).
+- `qcm/services/seance.py` — cœur de la rotation : `generer_code_session` (6 caractères alphanumériques majuscules uniques via `secrets`), `decouper_en_blocs` (blocs consécutifs de taille max 4), `creer_seance` (code + `Step` + `Participant` transactionnels), `couleur_index_pour_etape` (`(i_p + r) mod T_k`), `index_local_etape`, `questions_etape`, `question_pour_participant`.
+- `qcm/services/qr.py` — `url_connexion` (URL absolue visant l'IP LAN réelle si autorisée, repli sur l'hôte de la requête) et `generer_qr_png` / `qr_seance_png` (PNG via `qrcode`).
+- `qcm/tests/test_repartition.py` — oracle découpage en blocs, code de séance, étapes par bloc, répartition équilibrée `couleur_base_index` modulo 4 et `INV-ROT-01` (chaque élève répond exactement une fois à chaque question du bloc).
+- `qcm/tests/test_qr_url.py` — oracle URL LAN (`localhost`/`127.0.0.1` exclus), repli si IP non autorisée/absente, validité du PNG et cohérence `ALLOWED_HOSTS`.
+
+Fichiers modifiés :
+- `config/settings.py` — `ALLOWED_HOSTS` complété dynamiquement par l'IP LAN détectée (avec `:8000`), pour autoriser l'URL du QR code.
+- `qcm/services/__init__.py` — réexport des nouveaux services (`creer_seance`, `decouper_en_blocs`, `generer_code_session`, `couleur_index_pour_etape`, `question_pour_participant`, `url_connexion`, `qr_seance_png`…).
+
+Invariants couverts et vérifiés :
+- `INV-ROT-01` : sur les `T_k` étapes du bloc `B_k`, chaque participant répond exactement une fois à chacune des `T_k` questions (test paramétré sur 1 à 13 questions).
+
+Résultats des commandes de validation (exit 0) :
+- `uv run pytest qcm/tests/test_repartition.py qcm/tests/test_qr_url.py -q` → 47 passed
+- `uv run ruff check .` → All checks passed!
+- `uv run pytest -q` → 226 passed
+- `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+- [2026-12-09 01:15:52] [T07] Algorithme de Rotation par Blocs & Création de séance — Validé automatiquement (396.5s).
