@@ -20,11 +20,6 @@
   </div>
 </div>
 
-{% if messages %}
-  <ul class="messages">
-    {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
-  </ul>
-{% endif %}
 
 <section class="carte" aria-labelledby="titre-import">
   <h2 id="titre-import">Importer des élèves (CSV ou JSON)</h2>

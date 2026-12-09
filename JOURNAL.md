@@ -261,3 +261,27 @@ Résultats des commandes de validation (exit 0) :
 - `uv run ruff check .` → All checks passed!
 - `uv run pytest -q` → 348 passed
 - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+## [T12] Design System de base (`base.html`, `app.css`, Polices locales) — 2026-12-09
+
+Fichiers créés :
+- `static/qcm/fonts/AtkinsonHyperlegible-{Regular,Bold,Italic,BoldItalic}.ttf` et `OFL.txt` — police locale (licence OFL) téléchargée depuis Google Fonts.
+- `qcm/tests/test_accessibilite.py` — 29 tests : fichiers statiques, 4 `@font-face` locales, tokens `:root`, focus `2px`, boutons `44px`, badges/alertes, navigation, feuilles dédiées, alertes flash uniques, symboles de couleur.
+
+Fichiers modifiés :
+- `static/qcm/app.css` — design system complet (tokens SPEC §7 bis, typographie, navigation, cartes, boutons, formulaires, tableaux, badges, alertes, listes, accueil responsive).
+- `templates/qcm/base.html` — suppression du CSS inline, lien d'évitement, navigation professeur avec page active, messages Django centralisés, bloc `scripts`.
+- `templates/qcm/accueil.html` — accueil en deux cartes (uniquement les deux actions `INV-AUTH-01`).
+- `templates/qcm/prof/*.html` — suppression des blocs de messages dupliqués ; chargement de `prof.css` sur le tableau de bord.
+- `config/settings.py` — `STATICFILES_DIRS` et `STATIC_ROOT` (les assets racine `static/` étaient introuvables par `staticfiles`).
+- `TASKS.json`, `docs/ROADMAP.md` — statut `done` et case cochée.
+
+Invariants couverts et vérifiés :
+- `INV-UI-02` : chaque page métier charge `app.css` + sa feuille dédiée ; aucun lien `/admin/`.
+- `INV-UI-04` : chaque couleur canonique porte un symbole et un libellé accessible, repris par `aria-label` côté élève.
+
+Résultats des commandes de validation (exit 0) :
+- `uv run pytest qcm/tests/test_accessibilite.py -q` → 29 passed
+- `uv run ruff check .` → All checks passed!
+- `uv run pytest -q` → 377 passed
+- `uv run python manage.py makemigrations --check --dry-run` → No changes detected

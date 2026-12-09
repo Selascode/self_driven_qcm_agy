@@ -20,11 +20,6 @@
   </div>
 </div>
 
-{% if messages %}
-  <ul class="messages">
-    {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
-  </ul>
-{% endif %}
 
 <section class="carte" aria-labelledby="titre-composition">
   <h2 id="titre-composition">Composition ({{ questions|length }} question(s))</h2>

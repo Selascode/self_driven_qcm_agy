@@ -3,87 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Application de QCM en direct pour l'amphithéâtre.">
   <title>{% block titre %}QCM en direct{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'qcm/app.css' %}">
-  <style>
-    :root {
-      --fond: #F8FAFC;
-      --surface: #FFFFFF;
-      --bordure: #E2E8F0;
-      --texte: #0F172A;
-      --texte-secondaire: #475569;
-      --accent: #2563EB;
-      --accent-hover: #1D4ED8;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
-      background: var(--fond);
-      color: var(--texte);
-      line-height: 1.5;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 16px 24px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--bordure);
-    }
-    header a { color: var(--texte); text-decoration: none; font-weight: 700; }
-    main { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
-    .carte {
-      background: var(--surface);
-      border: 1px solid var(--bordure);
-      border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-    }
-    .bouton {
-      display: inline-block;
-      padding: 14px 24px;
-      border-radius: 12px;
-      border: 1px solid var(--bordure);
-      background: var(--surface);
-      color: var(--texte);
-      font-size: 1rem;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .bouton--principal { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .bouton--principal:hover { background: var(--accent-hover); }
-    .bouton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    form p { display: flex; flex-direction: column; gap: 6px; margin: 0 0 16px; }
-    input[type="text"], input[type="password"] {
-      padding: 12px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 1rem;
-    }
-    .erreur { color: #DC2626; }
-  </style>
   {% block styles %}{% endblock %}
   {% block feuilles %}{% endblock %}
 </head>
 <body>
-  <header>
-    <a href="/">QCM en direct</a>
-    <nav>
+  <a class="lien-evitement" href="#contenu">Aller au contenu principal</a>
+  <header class="barre-nav">
+    <a class="barre-nav__marque" href="{% url 'accueil' %}">QCM en direct</a>
+    <nav class="nav-prof" aria-label="Navigation principale">
       {% if user.is_authenticated %}
-        <a href="/prof/">Mon espace</a>
-        <a href="{% url 'liste_groupes' %}">Mes groupes</a>
-        <a href="{% url 'liste_banques' %}">Mes banques</a>
-        <a href="{% url 'liste_quiz' %}">Mes QCM</a>
-        <form method="post" action="/accounts/logout/" style="display:inline">
+        <a class="nav-prof__lien {% if request.path == '/prof/' %}nav-prof__lien--actif{% endif %}"
+           href="{% url 'espace_professeur' %}">Tableau de bord</a>
+        <a class="nav-prof__lien {% if '/prof/groupes/' in request.path %}nav-prof__lien--actif{% endif %}"
+           href="{% url 'liste_groupes' %}">Mes groupes</a>
+        <a class="nav-prof__lien {% if '/prof/banques/' in request.path %}nav-prof__lien--actif{% endif %}"
+           href="{% url 'liste_banques' %}">Mes banques</a>
+        <a class="nav-prof__lien {% if '/prof/quiz/' in request.path %}nav-prof__lien--actif{% endif %}"
+           href="{% url 'liste_quiz' %}">Mes QCM</a>
+        <a class="nav-prof__lien {% if '/prof/seance/' in request.path %}nav-prof__lien--actif{% endif %}"
+           href="{% url 'espace_professeur' %}">Mes séances</a>
+        <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
-          <button type="submit" class="bouton">Déconnexion</button>
+          <button type="submit" class="nav-prof__deconnexion">Déconnexion</button>
         </form>
       {% else %}
-        <a href="/accounts/login/">Espace professeur</a>
+        <a class="nav-prof__lien" href="{% url 'login' %}">Espace professeur</a>
       {% endif %}
     </nav>
   </header>
-  <main>
+  <main class="contenu" id="contenu">
+    {% if messages %}
+      <ul class="messages" aria-live="polite">
+        {% for message in messages %}
+          <li class="message message--{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
     {% block contenu %}{% endblock %}
   </main>
   {% block scripts %}{% endblock %}

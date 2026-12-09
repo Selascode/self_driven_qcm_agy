@@ -118,7 +118,7 @@
     ],
     "description": "Créer `templates/qcm/base.html` et `static/qcm/app.css` avec la police locale `Atkinson Hyperlegible` dans `static/qcm/fonts/`, les tokens CSS `:root` de `docs/SPEC.md` §7 bis (fond `#F8FAFC`, cartes `#FFFFFF`, bordures `#E2E8F0`, focus visible `2px`, chiffres tabulaires, badges de statut, alertes flash) et la barre de navigation professeur (sans redirection vers `/admin/`). Couvrir par `qcm/tests/test_accessibilite.py`.",
     "test_command": "uv run pytest qcm/tests/test_accessibilite.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T13",

@@ -86,7 +86,7 @@ Objectif : assurer le zéro-fuite d'énoncé, l'idempotence et la survie aux cou
 
 Objectif : livrer une interface complète, accessible et calibrée pour vidéoprojecteur 16:9 et smartphone, sans jamais renvoyer vers `/admin/`.
 
-- [ ] **T12 — Design System de base (`base.html`, `app.css`, Polices locales)**
+- [x] **T12 — Design System de base (`base.html`, `app.css`, Polices locales)**
   - Intégration locale d'`Atkinson Hyperlegible`, variables CSS `:root` (palette neutre, surfaces, focus visible, badges, alertes flash), barre de navigation professeur.
   - *Invariant :* `INV-UI-02`.
   - *Oracle :* `qcm/tests/test_accessibilite.py`.
@@ -140,6 +140,6 @@ Objectif : valider l'application de bout en bout comme un utilisateur réel avan
 | 2. Auth, Groupes & Banque | `T04` – `T06` | Terminé | 3 / 3 |
 | 3. Séance, Rotation & Sécurité | `T07` – `T09` | Terminé | 3 / 3 |
 | 4. API Temps Réel & Résilience | `T10` – `T11` | Terminé | 2 / 2 |
-| 5. Design System & UX/UI | `T12` – `T15` | En attente | 0 / 4 |
+| 5. Design System & UX/UI | `T12` – `T15` | En cours | 1 / 4 |
 | 6. Résultats, Papier & Exports | `T16` – `T17` | En attente | 0 / 2 |
 | 7. Recette E2E & Visuelle | `T18` | En attente | 0 / 1 |

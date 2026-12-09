@@ -5,14 +5,27 @@
 {% block contenu %}
 <section class="carte" aria-labelledby="titre-accueil">
   <h1 id="titre-accueil">QCM en direct</h1>
-  <p>Choisissez votre action pour commencer.</p>
-  <p>
-    <a class="bouton bouton--principal" data-action="rejoindre" href="/rejoindre/">
-      Rejoindre une séance
-    </a>
-    <a class="bouton" data-action="espace-professeur" href="/accounts/login/">
-      Espace professeur
-    </a>
+  <p class="texte-secondaire">
+    Évaluez votre groupe en amphithéâtre : les questions sont projetées,
+    les élèves répondent depuis leur téléphone avec leur couleur et leur symbole.
   </p>
+
+  <div class="accueil-actions">
+    <article class="carte" aria-labelledby="titre-eleve">
+      <h2 id="titre-eleve">Je suis élève</h2>
+      <p class="texte-secondaire">Rejoignez la séance avec le code affiché au tableau.</p>
+      <a class="bouton bouton--principal" data-action="rejoindre" href="/rejoindre/">
+        Rejoindre une séance
+      </a>
+    </article>
+
+    <article class="carte" aria-labelledby="titre-prof">
+      <h2 id="titre-prof">Je suis professeur</h2>
+      <p class="texte-secondaire">Créez vos QCM, pilotez la séance et exportez les notes.</p>
+      <a class="bouton" data-action="espace-professeur" href="/accounts/login/">
+        Espace professeur
+      </a>
+    </article>
+  </div>
 </section>
 {% endblock %}

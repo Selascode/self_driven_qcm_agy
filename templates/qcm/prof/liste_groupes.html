@@ -11,11 +11,6 @@
   <a class="bouton bouton--principal" href="{% url 'creer_groupe' %}">Nouveau groupe</a>
 </div>
 
-{% if messages %}
-  <ul class="messages">
-    {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
-  </ul>
-{% endif %}
 
 {% if groupes %}
   <ul class="liste-groupes">

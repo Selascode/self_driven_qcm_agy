@@ -1,6 +1,9 @@
 {% extends "qcm/base.html" %}
+{% load static %}
 
 {% block titre %}Espace professeur — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
 
 {% block contenu %}
 <h1>Espace professeur</h1>
