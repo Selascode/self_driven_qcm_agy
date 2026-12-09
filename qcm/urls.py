@@ -62,4 +62,14 @@ urlpatterns = [
     path("prof/quiz/<int:pk>/modifier/", views.modifier_quiz, name="modifier_quiz"),
     path("prof/quiz/<int:pk>/supprimer/", views.supprimer_quiz, name="supprimer_quiz"),
     path("prof/quiz/<int:pk>/composer/", views.composer_quiz, name="composer_quiz"),
+    path(
+        "prof/seance/<str:code_session>/",
+        views.pilotage_seance,
+        name="pilotage_seance",
+    ),
+    path(
+        "prof/seance/<str:code_session>/<str:action>/",
+        views.action_seance,
+        name="action_seance",
+    ),
 ]

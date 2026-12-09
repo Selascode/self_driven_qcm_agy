@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import ValidationError
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -22,8 +23,10 @@ from qcm.services import (
     generer_code_etudiant,
     importer_participants,
     importer_questions,
+    pilotage,
     synchroniser_choix,
 )
+from qcm.services.pilotage import SECONDES_AJOUT_DEFAUT as AJOUT_TEMPS_SECONDES
 
 
 def accueil(request):
@@ -442,3 +445,52 @@ def composer_quiz(request, pk):
         "questions": questions_existantes,
     }
     return render(request, "qcm/prof/composer_quiz.html", context)
+
+
+# --- Pilotage de séance (T08) -------------------------------------------------
+
+
+def _seance_du_professeur(request, code_session):
+    """Retourne la séance possédée par le professeur connecté, sinon `Http404`."""
+    return objet_du_proprietaire_ou_404(Session, request.user, code_session=code_session)
+
+
+@login_required
+def pilotage_seance(request, code_session):
+    """Vue de pilotage : contrôles de séance et participants (INV-AUTH-02)."""
+    session = _seance_du_professeur(request, code_session)
+    pilotage.actualiser_etat(session)
+    session.refresh_from_db()
+    context = {
+        "seance": session,
+        "participants": session.participants.select_related("student").order_by("pk"),
+        "nombre_etapes": pilotage.nombre_etapes(session),
+        "temps_restant": pilotage.temps_restant(session),
+    }
+    return render(request, "qcm/prof/pilotage.html", context)
+
+
+_ACTIONS_PILOTAGE = {
+    "demarrer": lambda session: pilotage.demarrer(session),
+    "pause": lambda session: pilotage.mettre_en_pause(session),
+    "reprendre": lambda session: pilotage.reprendre(session),
+    "ajouter_temps": lambda session: pilotage.ajouter_temps(session, AJOUT_TEMPS_SECONDES),
+    "precedent": lambda session: pilotage.etape_precedente(session),
+    "suivant": lambda session: pilotage.etape_suivante(session),
+    "terminer": lambda session: pilotage.terminer(session),
+}
+
+
+@login_required
+@require_POST
+def action_seance(request, code_session, action):
+    """Applique une transition de statut puis revient sur la vue de pilotage."""
+    session = _seance_du_professeur(request, code_session)
+    transition = _ACTIONS_PILOTAGE.get(action)
+    if transition is None:
+        raise Http404("Action de pilotage inconnue.")
+    try:
+        transition(pilotage.actualiser_etat(session))
+    except ValidationError as exc:
+        messages.error(request, "; ".join(exc.messages))
+    return redirect("pilotage_seance", code_session=session.code_session)

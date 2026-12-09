@@ -76,7 +76,7 @@
     ],
     "description": "Implémenter les transitions serveur de `Session.statut` (`ATTENTE` -> `EN_COURS` <-> `PAUSE` -> `TERMINEE`) et les actions professeur : Démarrer, Pause (sauvegarde `remaining_seconds_on_pause`), Reprendre, Ajouter temps (+15s), Étape suivante/précédente, Terminer, ainsi que le passage/clôture automatique lorsque `now >= ends_at`. Couvrir par `qcm/tests/test_pilotage.py` et `qcm/tests/test_timer.py`.",
     "test_command": "uv run pytest qcm/tests/test_pilotage.py qcm/tests/test_timer.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T09",

@@ -53,7 +53,7 @@ Objectif : garantir la logique temps réel, la répartition anti-triche et le ve
   - Génération du `code_session` (6 caractères) et du QR code utilisant l'IP LAN réelle (`ALLOWED_HOSTS` configuré).
   - *Invariant :* `INV-ROT-01`.
   - *Oracle :* `qcm/tests/test_repartition.py`, `qcm/tests/test_qr_url.py`.
-- [ ] **T08 — Machine à états de séance & Contrôles professeur**
+- [x] **T08 — Machine à états de séance & Contrôles professeur**
   - Transitions `ATTENTE` → `EN_COURS` ↔ `PAUSE` → `TERMINEE`.
   - Actions serveur : Démarrer, Pause (`remaining_seconds_on_pause`), Reprendre, Ajouter temps (+15s), Étape suivante/précédente, Terminer, et passage automatique lorsque `now >= ends_at`.
   - *Oracle :* `qcm/tests/test_pilotage.py`, `qcm/tests/test_timer.py`.

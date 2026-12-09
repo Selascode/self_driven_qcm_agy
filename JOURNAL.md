@@ -186,3 +186,27 @@ Résultats des commandes de validation (exit 0) :
 - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
 
 - [2026-12-09 01:15:52] [T07] Algorithme de Rotation par Blocs & Création de séance — Validé automatiquement (396.5s).
+
+## [T08] Machine à états de séance & Contrôles professeur — 2026-12-09
+
+Fichiers créés :
+- `qcm/services/pilotage.py` — machine à états de `Session.statut` avec horloge injectable (`now`) : `demarrer`, `mettre_en_pause` (`remaining_seconds_on_pause = max(0, ceil(ends_at - now))`), `reprendre`, `ajouter_temps` (+15 s sur `ends_at` ou sur le temps figé), `etape_suivante` (ou passage `TERMINEE` après la dernière étape), `etape_precedente`, `terminer` et `actualiser_etat` (clôture/avance automatique dès `now >= ends_at` en conservant la cadence ; la `PAUSE` ne s'expire jamais). Helpers `dernier_index`, `nombre_etapes`, `temps_restant`, constante `SECONDES_AJOUT_DEFAUT = 15`.
+- `qcm/tests/test_timer.py` — oracle des transitions et du minuteur (chaque action, chaque transition invalide, arrondi supérieur, bornage à 0, expiration à la seconde exacte, cadence après retard, pause figée).
+- `qcm/tests/test_pilotage.py` — oracle des vues de pilotage (protection `INV-AUTH-02`, isolation `proprietaire`, contrôles affichés par statut, application des actions, CSRF, 405/404).
+- `templates/qcm/prof/pilotage.html` — vue de pilotage dédiée (hérite de `qcm/base.html`, formulaires POST CSRF par action, badge de statut, participants).
+
+Fichiers modifiés :
+- `qcm/views.py` — `pilotage_seance` (GET `/prof/seance/<code>/`) et `action_seance` (POST `/prof/seance/<code>/<action>/`), isolation par `objet_du_proprietaire_ou_404`, `actualiser_etat` avant affichage, erreurs de transition remontées via `messages`.
+- `qcm/urls.py` — routes `pilotage_seance` et `action_seance` (hors `/admin/`).
+- `static/qcm/prof.css` — badges de statut (`ATTENTE`, `EN_COURS`, `PAUSE`, `TERMINEE`) et liste de participants.
+
+Invariants couverts et vérifiés :
+- `INV-AUTH-02` : `/prof/seance/...` anonyme → 302 vers `/accounts/login/` ; accès d'un autre professeur → 404 (lecture et action).
+
+Résultats des commandes de validation (exit 0) :
+- `uv run pytest qcm/tests/test_pilotage.py qcm/tests/test_timer.py -q` → 47 passed
+- `uv run ruff check .` → All checks passed!
+- `uv run pytest -q` → 273 passed
+- `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+- [2026-12-09 01:21:08] [T08] Machine à états de séance & Contrôles professeur — Validé automatiquement (316.4s).

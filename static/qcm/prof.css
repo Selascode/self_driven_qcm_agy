@@ -78,3 +78,20 @@ form.inline { display: inline; }
 @media (max-width: 720px) {
   .table-eleves { display: block; overflow-x: auto; }
 }
+
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--bordure);
+  background: var(--fond);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.badge--attente { background: #FEF9C3; border-color: #FDE047; color: #713F12; }
+.badge--en_cours { background: var(--succes-fond); border-color: var(--succes); color: #14532D; }
+.badge--pause { background: #FEF3C7; border-color: #F59E0B; color: #78350F; }
+.badge--terminee { background: #E2E8F0; border-color: #94A3B8; color: #334155; }
+
+.liste-participants { list-style: none; padding: 0; margin: 0; }
+.liste-participants li { padding: 8px 0; border-bottom: 1px solid var(--bordure); }
