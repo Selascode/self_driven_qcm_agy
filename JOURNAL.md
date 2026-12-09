@@ -234,3 +234,5 @@ Résultats des commandes de validation (exit 0) :
 - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
 
 - [2026-12-09 01:48:46] [T10] Endpoint de Polling Élève (/api/seance/<code>/etat/) — Validé automatiquement (412.6s).
+
+- [2026-12-09 07:19:36] [T11] Soumission des réponses (/api/seance/<code>/repondre/) & Mode dégradé — ÉCHEC après 2 tentative(s).
