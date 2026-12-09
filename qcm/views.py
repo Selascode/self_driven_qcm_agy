@@ -20,6 +20,7 @@ from qcm.forms import (
     QuizCompositionForm,
     QuizForm,
     RejoindreForm,
+    SessionForm,
     StudentForm,
 )
 from qcm.models import Groupe, Question, QuestionSet, Quiz, Session, Student
@@ -29,6 +30,7 @@ from qcm.services import (
     DUREE_COOKIE_SECONDES,
     ErreurAccesEleve,
     connecter_eleve,
+    creer_seance,
     definir_composition,
     generer_code_etudiant,
     importer_participants,
@@ -207,13 +209,46 @@ def repondre_seance_eleve(request, code_session):
 def participants_seance(request, code_session):
     """Vue pré-séance : grille des élèves et bouton de réinitialisation d'appareil."""
     seance = _seance_du_professeur(request, code_session)
+    participants = seance.participants.select_related("student").order_by(
+        "student__nom", "student__prenom"
+    )
     context = {
         "seance": seance,
-        "participants": seance.participants.select_related("student").order_by(
-            "student__nom", "student__prenom"
-        ),
+        "participants": participants,
+        "nombre_connectes": sum(1 for p in participants if p.connecte),
     }
     return render(request, "qcm/prof/participants.html", context)
+
+
+@login_required
+@require_GET
+def etat_participants_seance(request, code_session):
+    """État temps réel des participants, consommé par `participants.js`.
+
+    Renvoie uniquement les données d'affichage nécessaires au professeur :
+    identité, code étudiant et présence de l'appareil. Aucun contenu de question.
+    """
+    seance = _seance_du_professeur(request, code_session)
+    participants = seance.participants.select_related("student").order_by(
+        "student__nom", "student__prenom"
+    )
+    lignes = [
+        {
+            "pk": participant.pk,
+            "nom": participant.student.nom,
+            "prenom": participant.student.prenom,
+            "code_etudiant": participant.student.code_etudiant,
+            "connecte": participant.connecte,
+        }
+        for participant in participants
+    ]
+    return JsonResponse(
+        {
+            "participants": lignes,
+            "connectes": sum(1 for ligne in lignes if ligne["connecte"]),
+            "total": len(lignes),
+        }
+    )
 
 
 @login_required
@@ -246,14 +281,48 @@ class LogoutProfesseurView(LogoutView):
 
 @login_required
 def espace_professeur(request):
-    """Tableau de bord isolé aux ressources possédées par le professeur connecté."""
+    """Tableau de bord en cartes, isolé aux ressources du professeur connecté."""
+    sessions = (
+        Session.objects.filter(proprietaire=request.user)
+        .select_related("quiz", "groupe")
+        .order_by("-pk")
+    )
     context = {
-        "groupes": Groupe.objects.filter(proprietaire=request.user),
-        "question_sets": QuestionSet.objects.filter(proprietaire=request.user),
-        "quiz": Quiz.objects.filter(proprietaire=request.user),
-        "sessions": Session.objects.filter(proprietaire=request.user),
+        "groupes": Groupe.objects.filter(proprietaire=request.user).order_by("nom"),
+        "question_sets": QuestionSet.objects.filter(proprietaire=request.user).order_by(
+            "titre"
+        ),
+        "quiz": Quiz.objects.filter(proprietaire=request.user).order_by("titre"),
+        "sessions": sessions,
+        "nombre_sessions": sessions.count(),
+        "nombre_etudiants": Student.objects.filter(
+            groupe__proprietaire=request.user
+        ).count(),
     }
     return render(request, "qcm/prof/tableau_de_bord.html", context)
+
+
+@login_required
+def creer_seance_vue(request):
+    """Crée une séance (étapes de rotation + participants) depuis l'espace prof."""
+    form = SessionForm(request.POST or None, proprietaire=request.user)
+    if request.method == "POST" and form.is_valid():
+        try:
+            seance = creer_seance(
+                form.cleaned_data["quiz"],
+                form.cleaned_data["groupe"],
+                request.user,
+                duree_etape_sec=form.cleaned_data["duree_etape_sec"],
+            )
+        except ValidationError as exc:
+            messages.error(request, "; ".join(exc.messages))
+        else:
+            messages.success(
+                request,
+                f"Séance {seance.code_session} créée pour « {seance.groupe.nom} ».",
+            )
+            return redirect("participants_seance", code_session=seance.code_session)
+    return render(request, "qcm/prof/form_seance.html", {"form": form})
 
 
 # --- Groupes et élèves (T05) --------------------------------------------------
@@ -655,9 +724,13 @@ def pilotage_seance(request, code_session):
     session = _seance_du_professeur(request, code_session)
     pilotage.actualiser_etat(session)
     session.refresh_from_db()
+    participants = list(
+        session.participants.select_related("student").order_by("pk")
+    )
     context = {
         "seance": session,
-        "participants": session.participants.select_related("student").order_by("pk"),
+        "participants": participants,
+        "nombre_connectes": sum(1 for p in participants if p.connecte),
         "nombre_etapes": pilotage.nombre_etapes(session),
         "temps_restant": pilotage.temps_restant(session),
     }

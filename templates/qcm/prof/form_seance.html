@@ -1,0 +1,48 @@
+{% extends "qcm/base.html" %}
+{% load static %}
+
+{% block titre %}Nouvelle séance — QCM en direct{% endblock %}
+
+{% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
+
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+  <a href="{% url 'espace_professeur' %}">Tableau de bord</a>
+  <span aria-hidden="true">›</span>
+  <span>Nouvelle séance</span>
+</nav>
+
+<h1>Nouvelle séance</h1>
+<p class="texte-secondaire">
+  Le code de séance à 6 caractères et les étapes de rotation sont générés
+  automatiquement à partir des questions du QCM.
+</p>
+
+<section class="carte">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="erreur" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <p>
+      <label for="{{ form.quiz.id_for_label }}">{{ form.quiz.label }}</label>
+      {{ form.quiz }}
+      {% for error in form.quiz.errors %}<span class="erreur" role="alert">{{ error }}</span>{% endfor %}
+    </p>
+    <p>
+      <label for="{{ form.groupe.id_for_label }}">{{ form.groupe.label }}</label>
+      {{ form.groupe }}
+      {% for error in form.groupe.errors %}<span class="erreur" role="alert">{{ error }}</span>{% endfor %}
+    </p>
+    <p>
+      <label for="{{ form.duree_etape_sec.id_for_label }}">{{ form.duree_etape_sec.label }}</label>
+      {{ form.duree_etape_sec }}
+      {% for error in form.duree_etape_sec.errors %}<span class="erreur" role="alert">{{ error }}</span>{% endfor %}
+    </p>
+    <div class="actions">
+      <button type="submit" class="bouton bouton--principal">Créer la séance</button>
+      <a class="bouton" href="{% url 'espace_professeur' %}">Annuler</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

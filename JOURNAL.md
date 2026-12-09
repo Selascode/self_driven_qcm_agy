@@ -285,3 +285,30 @@ Résultats des commandes de validation (exit 0) :
 - `uv run ruff check .` → All checks passed!
 - `uv run pytest -q` → 377 passed
 - `uv run python manage.py makemigrations --check --dry-run` → No changes detected
+
+## [T13] Espace Professeur & Écran Pré-séance temps réel (`prof.css`, `participants.js`) — 2026-12-09
+
+Fichiers créés :
+- `qcm/tests/conftest.py` — fixtures partagées `prof`, `autre_prof`, `groupe`, `eleves`, `banque`, `quiz`, `seance`, `client_prof`, `client_autre` pour les tickets UI.
+- `static/qcm/participants.js` — polling 2 s de `.../participants/etat/`, bascule `vignette-participant--connecte` et compteurs sans rechargement, pause quand l'onglet est masqué.
+- `templates/qcm/prof/form_seance.html` — formulaire de création de séance.
+- `qcm/tests/test_prof_ui.py` — 32 tests : tableau de bord en cartes, création de séance, isolation, grille temps réel, endpoint JSON, confirmations, script et CSS.
+
+Fichiers modifiés :
+- `qcm/forms.py` — `SessionForm` (QCM et groupe limités au propriétaire, durée 5–600 s).
+- `qcm/views.py` — `creer_seance_vue`, `etat_participants_seance`, tableau de bord enrichi (compteurs) et `nombre_connectes` dans le pilotage.
+- `qcm/urls.py` — routes `prof/seances/nouvelle/` et `prof/seance/<code>/participants/etat/`.
+- `templates/qcm/prof/tableau_de_bord.html` — cartes d'indicateurs, listes de ressources et séances avec actions.
+- `templates/qcm/prof/participants.html` — grille `data-participant`/`data-connecte`, compteurs, script de polling, reset confirmé.
+- `templates/qcm/prof/pilotage.html` — participants temps réel, compteurs, confirmation de fin de séance.
+- `static/qcm/prof.css` — tableau de bord, cartes, séances, grille responsive, vignettes vertes `#DCFCE7`/`#16A34A`.
+
+Invariants couverts et vérifiés :
+- `INV-AUTH-02` : tableau de bord, création de séance et endpoint temps réel isolés par `proprietaire` (302 anonyme, 404 autre professeur).
+- `INV-UI-02` : espace professeur entièrement hors `/admin/`, avec `app.css` + `prof.css`.
+
+Résultats des commandes de validation (exit 0) :
+- `uv run pytest qcm/tests/test_prof_ui.py qcm/tests/test_pilotage.py qcm/tests/test_participants.py -q` → 49 passed
+- `uv run ruff check .` → All checks passed!
+- `uv run pytest -q` → 399 passed
+- `uv run python manage.py makemigrations --check --dry-run` → No changes detected

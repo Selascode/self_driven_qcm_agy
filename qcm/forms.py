@@ -263,3 +263,38 @@ class QuizCompositionForm(forms.Form):
 
         cleaned["questions"] = sorted(questions, key=cle)
         return cleaned
+
+
+class SessionForm(forms.Form):
+    """Création d'une séance : QCM et groupe du professeur connecté."""
+
+    quiz = forms.ModelChoiceField(
+        label="QCM",
+        queryset=Quiz.objects.none(),
+        empty_label="Choisir un QCM",
+    )
+    groupe = forms.ModelChoiceField(
+        label="Groupe",
+        queryset=Groupe.objects.none(),
+        empty_label="Choisir un groupe",
+    )
+    duree_etape_sec = forms.IntegerField(
+        label="Durée d'une étape (secondes)",
+        min_value=5,
+        max_value=600,
+        initial=30,
+        widget=forms.NumberInput(attrs={"min": 5, "max": 600, "step": 5}),
+    )
+
+    def __init__(self, *args, proprietaire=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if proprietaire is not None:
+            self.fields["quiz"].queryset = Quiz.objects.filter(
+                proprietaire=proprietaire
+            ).order_by("titre")
+            self.fields["groupe"].queryset = Groupe.objects.filter(
+                proprietaire=proprietaire
+            ).order_by("nom")
+        else:
+            self.fields["quiz"].queryset = Quiz.objects.none()
+            self.fields["groupe"].queryset = Groupe.objects.none()

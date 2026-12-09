@@ -1,100 +1,125 @@
-/* Feuille de style dédiée à l'espace professeur (INV-UI-02). */
-:root {
-  --danger: #DC2626;
-  --succes: #16A34A;
-  --succes-fond: #DCFCE7;
+/* Espace professeur — desktop et tablette (T13, INV-UI-02).
+ * Complète app.css : tableau de bord en cartes, séances, pré-séance temps réel.
+ */
+
+form.inline {
+  display: inline;
 }
 
-.entete-page {
+.entete-carte {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
   flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.entete-carte h2 {
+  margin: 0;
+}
+
+.grille-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
   margin-bottom: 16px;
 }
 
-.fil {
+.carte-stat {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 18px;
+}
+
+.carte-stat__valeur {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.carte-stat__libelle {
   color: var(--texte-secondaire);
-  margin-bottom: 8px;
+  font-size: 0.9rem;
 }
 
-.fil a { color: var(--accent); }
-
-.actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-.bouton--petit { padding: 8px 14px; font-size: 0.9rem; }
-
-.bouton--danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-.bouton--danger:hover { background: #B91C1C; }
-
-form.inline { display: inline; }
-
-.messages { list-style: none; padding: 0; margin: 0 0 16px; }
-
-.message {
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--bordure);
-  background: var(--surface);
-  margin-bottom: 8px;
+.grille-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
 }
-.message--success { border-color: var(--succes); background: var(--succes-fond); }
-.message--error { border-color: var(--danger); background: #FEF2F2; color: #991B1B; }
 
-.liste-groupes { list-style: none; padding: 0; margin: 0; }
+.grille-cartes .carte {
+  margin: 0;
+}
 
-.groupe-item {
+.liste-liens {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.liste-liens li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-}
-
-.groupe-item__lien { font-size: 1.15rem; font-weight: 700; color: var(--texte); }
-.groupe-item__effectif { color: var(--texte-secondaire); }
-
-.texte-secondaire { color: var(--texte-secondaire); }
-
-.table-eleves {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-.table-eleves th,
-.table-eleves td {
-  text-align: left;
-  padding: 12px 8px;
+  gap: 12px;
+  padding: 8px 0;
   border-bottom: 1px solid var(--bordure);
-  vertical-align: middle;
 }
 
-.zone-danger { border-color: #FECACA; }
-
-@media (max-width: 720px) {
-  .table-eleves { display: block; overflow-x: auto; }
+.liste-liens li:last-child {
+  border-bottom: 0;
 }
 
-.badge {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--bordure);
-  background: var(--fond);
-  font-size: 0.85rem;
+.liste-liens a {
   font-weight: 700;
 }
-.badge--attente { background: #FEF9C3; border-color: #FDE047; color: #713F12; }
-.badge--en_cours { background: var(--succes-fond); border-color: var(--succes); color: #14532D; }
-.badge--pause { background: #FEF3C7; border-color: #F59E0B; color: #78350F; }
-.badge--terminee { background: #E2E8F0; border-color: #94A3B8; color: #334155; }
 
-.liste-participants { list-style: none; padding: 0; margin: 0; }
-.liste-participants li { padding: 8px 0; border-bottom: 1px solid var(--bordure); }
+.liste-seances {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.seance-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.seance-item:last-child {
+  border-bottom: 0;
+}
+
+.seance-item__code {
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  margin-right: 8px;
+}
+
+.compteur-connectes {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--texte-secondaire);
+}
+
+.compteur-connectes strong {
+  color: #14532D;
+  font-size: 1.2rem;
+}
+
+/* --- Grille pré-séance temps réel --------------------------------------- */
 
 .grille-participants {
   list-style: none;
@@ -109,18 +134,73 @@ form.inline { display: inline; }
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px 14px;
+  padding: 14px;
   border: 1px solid var(--bordure);
   border-left: 6px solid #94A3B8;
-  border-radius: 12px;
+  border-radius: var(--rayon);
   background: var(--surface);
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
-.vignette-participant--connecte { border-left-color: var(--succes); }
+.vignette-participant--connecte {
+  background: #DCFCE7;
+  border-color: #16A34A;
+  border-left-color: #16A34A;
+}
 
-.nom-participant { font-weight: 700; }
-.code-participant { font-variant-numeric: tabular-nums; color: var(--texte-secondaire); }
-.etat-participant { font-size: 0.85rem; color: var(--texte-secondaire); }
-.vignette-participant--connecte .etat-participant { color: #14532D; font-weight: 700; }
-.vignette-participant form.inline,
-.vignette-participant form { margin-top: 6px; }
+.nom-participant {
+  font-weight: 700;
+}
+
+.code-participant {
+  font-variant-numeric: tabular-nums;
+  color: var(--texte-secondaire);
+}
+
+.etat-participant {
+  font-size: 0.85rem;
+  color: var(--texte-secondaire);
+}
+
+.vignette-participant--connecte .etat-participant {
+  color: #14532D;
+  font-weight: 700;
+}
+
+.vignette-participant form {
+  margin-top: 6px;
+}
+
+.liste-participants li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.table-eleves {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-eleves th,
+.table-eleves td {
+  text-align: left;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--bordure);
+  vertical-align: middle;
+}
+
+.zone-danger {
+  border-color: #FECACA;
+}
+
+@media (max-width: 720px) {
+  .table-eleves {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .seance-item {
+    align-items: flex-start;
+  }
+}

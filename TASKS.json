@@ -129,7 +129,7 @@
     ],
     "description": "Finaliser l'interface professeur (`static/qcm/prof.css`, `static/qcm/participants.js`) : tableau de bord structuré en cartes, gestion complète QCM/Groupes, vue de pilotage `GET /prof/seance/<code_session>/` (confirmations sur actions destructrices + participants temps réel) et vue pré-séance `GET /prof/seance/<code_session>/participants/` (grille responsive passant au vert `#DCFCE7`/`#16A34A` par polling + bouton reset appareil). Ajouter les nouveaux tests UI dans `qcm/tests/test_prof_ui.py` sans modifier les fichiers de test déjà commités, et valider avec `test_pilotage.py` et `test_participants.py`.",
     "test_command": "uv run pytest qcm/tests/test_prof_ui.py qcm/tests/test_pilotage.py qcm/tests/test_participants.py -q",
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "T14",

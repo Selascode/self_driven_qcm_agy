@@ -79,9 +79,19 @@ urlpatterns = [
         name="pilotage_seance",
     ),
     path(
+        "prof/seances/nouvelle/",
+        views.creer_seance_vue,
+        name="creer_seance",
+    ),
+    path(
         "prof/seance/<str:code_session>/participants/",
         views.participants_seance,
         name="participants_seance",
+    ),
+    path(
+        "prof/seance/<str:code_session>/participants/etat/",
+        views.etat_participants_seance,
+        name="etat_participants_seance",
     ),
     path(
         "prof/seance/<str:code_session>/participants/<int:participant_pk>/reinitialiser/",

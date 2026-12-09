@@ -6,78 +6,110 @@
 {% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
 
 {% block contenu %}
-<div class="entete-page">
-  <h1>Séance {{ seance.code_session }}</h1>
-  <div class="actions">
-    <a class="bouton" href="{% url 'participants_seance' seance.code_session %}">Participants</a>
-    <span class="badge badge--{{ seance.statut|lower }}">{{ seance.get_statut_display }}</span>
+<div
+  id="pilotage"
+  data-etat-url="{% url 'etat_participants_seance' seance.code_session %}"
+>
+  <nav class="fil" aria-label="Fil d'Ariane">
+    <a href="{% url 'espace_professeur' %}">Tableau de bord</a>
+    <span aria-hidden="true">›</span>
+    <span>Séance {{ seance.code_session }}</span>
+  </nav>
+
+  <div class="entete-page">
+    <h1>Séance {{ seance.code_session }}</h1>
+    <div class="actions">
+      <a class="bouton" href="{% url 'participants_seance' seance.code_session %}">Participants</a>
+      <span class="badge badge--{{ seance.statut|lower }}">{{ seance.get_statut_display }}</span>
+    </div>
   </div>
+
+  <section class="carte" aria-labelledby="titre-etat">
+    <h2 id="titre-etat">État de la séance</h2>
+    <p>
+      Étape <strong>{{ seance.etape_courante_index|add:1 }}</strong> / {{ nombre_etapes }} —
+      temps restant : <strong>{{ temps_restant }} s</strong>
+    </p>
+    <p class="texte-secondaire">
+      QCM : {{ seance.quiz.titre }} — Groupe : {{ seance.groupe.nom }}
+    </p>
+  </section>
+
+  <section class="carte" aria-labelledby="titre-controles">
+    <h2 id="titre-controles">Contrôles</h2>
+    <div class="actions">
+      {% if seance.statut == "ATTENTE" %}
+      <form method="post" action="{% url 'action_seance' seance.code_session 'demarrer' %}" class="inline">
+        {% csrf_token %}
+        <button type="submit" class="bouton bouton--principal">Démarrer</button>
+      </form>
+      {% endif %}
+      {% if seance.statut == "EN_COURS" %}
+      <form method="post" action="{% url 'action_seance' seance.code_session 'pause' %}" class="inline">
+        {% csrf_token %}
+        <button type="submit" class="bouton">Pause</button>
+      </form>
+      {% endif %}
+      {% if seance.statut == "PAUSE" %}
+      <form method="post" action="{% url 'action_seance' seance.code_session 'reprendre' %}" class="inline">
+        {% csrf_token %}
+        <button type="submit" class="bouton bouton--principal">Reprendre</button>
+      </form>
+      {% endif %}
+      {% if seance.statut == "EN_COURS" or seance.statut == "PAUSE" %}
+      <form method="post" action="{% url 'action_seance' seance.code_session 'ajouter_temps' %}" class="inline">
+        {% csrf_token %}
+        <button type="submit" class="bouton">+15 s</button>
+      </form>
+      <form method="post" action="{% url 'action_seance' seance.code_session 'precedent' %}" class="inline">
+        {% csrf_token %}
+        <button type="submit" class="bouton">Précédent</button>
+      </form>
+      <form method="post" action="{% url 'action_seance' seance.code_session 'suivant' %}" class="inline">
+        {% csrf_token %}
+        <button type="submit" class="bouton">Suivant</button>
+      </form>
+      {% endif %}
+      {% if seance.statut != "TERMINEE" %}
+      <form method="post" action="{% url 'action_seance' seance.code_session 'terminer' %}" class="inline">
+        {% csrf_token %}
+        <button type="submit" class="bouton bouton--danger"
+          onclick="return confirm('Terminer la séance ? Les élèves ne pourront plus répondre.');">Terminer</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="carte" aria-labelledby="titre-participants">
+    <div class="entete-carte">
+      <h2 id="titre-participants">Participants</h2>
+      <p class="compteur-connectes" aria-live="polite">
+        Connectés :
+        <strong id="compteur-connectes">{{ nombre_connectes|default:0 }}</strong>
+        / <span id="compteur-total">{{ participants|length }}</span>
+      </p>
+    </div>
+    <ul id="grille-participants" class="grille-participants">
+      {% for participant in participants %}
+        <li
+          class="vignette-participant {% if participant.connecte %}vignette-participant--connecte{% endif %}"
+          data-participant="{{ participant.pk }}"
+          data-connecte="{% if participant.connecte %}true{% else %}false{% endif %}"
+        >
+          <span class="nom-participant">{{ participant.student.prenom }} {{ participant.student.nom }}</span>
+          <span class="code-participant">{{ participant.student.code_etudiant }}</span>
+          <span class="etat-participant" data-role="etat">
+            {% if participant.connecte %}Connecté{% else %}En attente{% endif %}
+          </span>
+        </li>
+      {% empty %}
+        <li class="texte-secondaire">Aucun participant.</li>
+      {% endfor %}
+    </ul>
+  </section>
 </div>
+{% endblock %}
 
-
-<section class="carte" aria-labelledby="titre-etat">
-  <h2 id="titre-etat">État de la séance</h2>
-  <p>
-    Étape <strong>{{ seance.etape_courante_index|add:1 }}</strong> / {{ nombre_etapes }} —
-    temps restant : <strong>{{ temps_restant }} s</strong>
-  </p>
-  <p class="texte-secondaire">
-    QCM : {{ seance.quiz.titre }} — Groupe : {{ seance.groupe.nom }}
-  </p>
-</section>
-
-<section class="carte" aria-labelledby="titre-controles">
-  <h2 id="titre-controles">Contrôles</h2>
-  <div class="actions">
-    {% if seance.statut == "ATTENTE" %}
-    <form method="post" action="{% url 'action_seance' seance.code_session 'demarrer' %}" class="inline">
-      {% csrf_token %}
-      <button type="submit" class="bouton bouton--principal">Démarrer</button>
-    </form>
-    {% endif %}
-    {% if seance.statut == "EN_COURS" %}
-    <form method="post" action="{% url 'action_seance' seance.code_session 'pause' %}" class="inline">
-      {% csrf_token %}
-      <button type="submit" class="bouton">Pause</button>
-    </form>
-    {% endif %}
-    {% if seance.statut == "PAUSE" %}
-    <form method="post" action="{% url 'action_seance' seance.code_session 'reprendre' %}" class="inline">
-      {% csrf_token %}
-      <button type="submit" class="bouton bouton--principal">Reprendre</button>
-    </form>
-    {% endif %}
-    {% if seance.statut == "EN_COURS" or seance.statut == "PAUSE" %}
-    <form method="post" action="{% url 'action_seance' seance.code_session 'ajouter_temps' %}" class="inline">
-      {% csrf_token %}
-      <button type="submit" class="bouton">+15 s</button>
-    </form>
-    <form method="post" action="{% url 'action_seance' seance.code_session 'precedent' %}" class="inline">
-      {% csrf_token %}
-      <button type="submit" class="bouton">Précédent</button>
-    </form>
-    <form method="post" action="{% url 'action_seance' seance.code_session 'suivant' %}" class="inline">
-      {% csrf_token %}
-      <button type="submit" class="bouton">Suivant</button>
-    </form>
-    {% endif %}
-    {% if seance.statut != "TERMINEE" %}
-    <form method="post" action="{% url 'action_seance' seance.code_session 'terminer' %}" class="inline">
-      {% csrf_token %}
-      <button type="submit" class="bouton bouton--danger">Terminer</button>
-    </form>
-    {% endif %}
-  </div>
-</section>
-
-<section class="carte" aria-labelledby="titre-participants">
-  <h2 id="titre-participants">Participants ({{ participants|length }})</h2>
-  <ul class="liste-participants">
-    {% for participant in participants %}
-      <li>{{ participant.student.prenom }} {{ participant.student.nom }} — {{ participant.student.code_etudiant }}</li>
-    {% empty %}
-      <li class="texte-secondaire">Aucun participant.</li>
-    {% endfor %}
-  </ul>
-</section>
+{% block scripts %}
+<script src="{% static 'qcm/participants.js' %}" defer></script>
 {% endblock %}

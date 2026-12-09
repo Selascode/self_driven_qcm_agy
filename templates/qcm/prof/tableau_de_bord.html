@@ -6,56 +6,116 @@
 {% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
 
 {% block contenu %}
-<h1>Espace professeur</h1>
-<p>Bonjour {{ user.get_username }}.</p>
+<div class="entete-page">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p class="texte-secondaire">Bonjour {{ user.get_username }}.</p>
+  </div>
+  <div class="actions">
+    <a class="bouton" href="{% url 'liste_groupes' %}">Gérer mes groupes</a>
+    <a class="bouton bouton--principal" href="{% url 'creer_seance' %}">Nouvelle séance</a>
+  </div>
+</div>
 
-<section class="carte" aria-labelledby="titre-groupes">
-  <h2 id="titre-groupes">Mes groupes</h2>
-  {% if groupes %}
-    <ul>
-      {% for groupe in groupes %}<li>{{ groupe.nom }}</li>{% endfor %}
-    </ul>
-  {% else %}
-    <p>Aucun groupe pour le moment.</p>
-  {% endif %}
-</section>
+<div class="grille-stats" aria-label="Indicateurs de l'espace professeur">
+  <article class="carte carte-stat">
+    <span class="carte-stat__valeur">{{ groupes|length }}</span>
+    <span class="carte-stat__libelle">Groupe(s)</span>
+  </article>
+  <article class="carte carte-stat">
+    <span class="carte-stat__valeur">{{ nombre_etudiants }}</span>
+    <span class="carte-stat__libelle">Élève(s)</span>
+  </article>
+  <article class="carte carte-stat">
+    <span class="carte-stat__valeur">{{ question_sets|length }}</span>
+    <span class="carte-stat__libelle">Banque(s) de questions</span>
+  </article>
+  <article class="carte carte-stat">
+    <span class="carte-stat__valeur">{{ quiz|length }}</span>
+    <span class="carte-stat__libelle">QCM</span>
+  </article>
+  <article class="carte carte-stat">
+    <span class="carte-stat__valeur">{{ nombre_sessions }}</span>
+    <span class="carte-stat__libelle">Séance(s)</span>
+  </article>
+</div>
 
-<section class="carte" aria-labelledby="titre-banques">
-  <h2 id="titre-banques">Mes banques de questions</h2>
-  {% if question_sets %}
-    <ul>
-      {% for banque in question_sets %}
-        <li><a href="{% url 'detail_banque' banque.pk %}">{{ banque.titre }}</a></li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p>Aucune banque pour le moment.</p>
-  {% endif %}
-  <a class="bouton bouton--petit" href="{% url 'liste_banques' %}">Gérer mes banques</a>
-</section>
+<div class="grille-cartes">
+  <section class="carte" aria-labelledby="titre-groupes">
+    <div class="entete-carte">
+      <h2 id="titre-groupes">Mes groupes</h2>
+      <a class="bouton bouton--petit" href="{% url 'liste_groupes' %}">Gérer</a>
+    </div>
+    {% if groupes %}
+      <ul class="liste-liens">
+        {% for groupe in groupes %}
+          <li>
+            <a href="{% url 'detail_groupe' groupe.pk %}">{{ groupe.nom }}</a>
+            <span class="texte-secondaire">{{ groupe.students.count }} élève(s)</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="texte-secondaire">Aucun groupe pour le moment.</p>
+    {% endif %}
+  </section>
 
-<section class="carte" aria-labelledby="titre-quiz">
-  <h2 id="titre-quiz">Mes QCM</h2>
-  {% if quiz %}
-    <ul>
-      {% for item in quiz %}
-        <li><a href="{% url 'detail_quiz' item.pk %}">{{ item.titre }}</a></li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p>Aucun QCM pour le moment.</p>
-  {% endif %}
-  <a class="bouton bouton--petit" href="{% url 'liste_quiz' %}">Gérer mes QCM</a>
-</section>
+  <section class="carte" aria-labelledby="titre-banques">
+    <div class="entete-carte">
+      <h2 id="titre-banques">Mes banques de questions</h2>
+      <a class="bouton bouton--petit" href="{% url 'liste_banques' %}">Gérer</a>
+    </div>
+    {% if question_sets %}
+      <ul class="liste-liens">
+        {% for banque in question_sets %}
+          <li><a href="{% url 'detail_banque' banque.pk %}">{{ banque.titre }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="texte-secondaire">Aucune banque pour le moment.</p>
+    {% endif %}
+  </section>
+
+  <section class="carte" aria-labelledby="titre-quiz">
+    <div class="entete-carte">
+      <h2 id="titre-quiz">Mes QCM</h2>
+      <a class="bouton bouton--petit" href="{% url 'liste_quiz' %}">Gérer</a>
+    </div>
+    {% if quiz %}
+      <ul class="liste-liens">
+        {% for item in quiz %}
+          <li><a href="{% url 'detail_quiz' item.pk %}">{{ item.titre }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="texte-secondaire">Aucun QCM pour le moment.</p>
+    {% endif %}
+  </section>
+</div>
 
 <section class="carte" aria-labelledby="titre-seances">
-  <h2 id="titre-seances">Mes séances</h2>
+  <div class="entete-carte">
+    <h2 id="titre-seances">Mes séances</h2>
+    <a class="bouton bouton--petit bouton--principal" href="{% url 'creer_seance' %}">Nouvelle séance</a>
+  </div>
   {% if sessions %}
-    <ul>
-      {% for seance in sessions %}<li>{{ seance.code_session }} — {{ seance.get_statut_display }}</li>{% endfor %}
+    <ul class="liste-seances">
+      {% for seance in sessions %}
+        <li class="seance-item">
+          <div>
+            <span class="seance-item__code">{{ seance.code_session }}</span>
+            <span class="badge badge--{{ seance.statut|lower }}">{{ seance.get_statut_display }}</span>
+            <span class="texte-secondaire">{{ seance.quiz.titre }} — {{ seance.groupe.nom }}</span>
+          </div>
+          <div class="actions">
+            <a class="bouton bouton--petit" href="{% url 'participants_seance' seance.code_session %}">Participants</a>
+            <a class="bouton bouton--petit bouton--principal" href="{% url 'pilotage_seance' seance.code_session %}">Piloter</a>
+          </div>
+        </li>
+      {% endfor %}
     </ul>
   {% else %}
-    <p>Aucune séance pour le moment.</p>
+    <p class="texte-secondaire">Aucune séance pour le moment. Créez-en une depuis un QCM et un groupe.</p>
   {% endif %}
 </section>
 {% endblock %}

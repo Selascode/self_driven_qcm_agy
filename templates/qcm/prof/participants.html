@@ -6,33 +6,62 @@
 {% block feuilles %}<link rel="stylesheet" href="{% static 'qcm/prof.css' %}">{% endblock %}
 
 {% block contenu %}
-<div class="entete-page">
-  <h1>Pré-séance {{ seance.code_session }}</h1>
-  <span class="badge badge--{{ seance.statut|lower }}">{{ seance.get_statut_display }}</span>
+<div
+  id="pre-seance"
+  data-etat-url="{% url 'etat_participants_seance' seance.code_session %}"
+>
+  <nav class="fil" aria-label="Fil d'Ariane">
+    <a href="{% url 'espace_professeur' %}">Tableau de bord</a>
+    <span aria-hidden="true">›</span>
+    <span>Séance {{ seance.code_session }}</span>
+  </nav>
+
+  <div class="entete-page">
+    <h1>Pré-séance {{ seance.code_session }}</h1>
+    <div class="actions">
+      <span class="badge badge--{{ seance.statut|lower }}">{{ seance.get_statut_display }}</span>
+      <a class="bouton bouton--principal" href="{% url 'pilotage_seance' seance.code_session %}">Piloter la séance</a>
+    </div>
+  </div>
+
+  <section class="carte" aria-labelledby="titre-participants">
+    <div class="entete-carte">
+      <h2 id="titre-participants">Participants</h2>
+      <p class="compteur-connectes" aria-live="polite">
+        Connectés :
+        <strong id="compteur-connectes">{{ nombre_connectes }}</strong>
+        / <span id="compteur-total">{{ participants|length }}</span>
+      </p>
+    </div>
+    <p class="texte-secondaire">
+      Les vignettes passent au vert dès qu'un élève rejoint la séance sur son téléphone.
+    </p>
+    <ul id="grille-participants" class="grille-participants">
+      {% for participant in participants %}
+      <li
+        class="vignette-participant {% if participant.connecte %}vignette-participant--connecte{% endif %}"
+        data-participant="{{ participant.pk }}"
+        data-connecte="{% if participant.connecte %}true{% else %}false{% endif %}"
+      >
+        <span class="nom-participant">{{ participant.student.prenom }} {{ participant.student.nom }}</span>
+        <span class="code-participant">{{ participant.student.code_etudiant }}</span>
+        <span class="etat-participant" data-role="etat">
+          {% if participant.connecte %}Connecté{% else %}En attente{% endif %}
+        </span>
+        <form method="post" action="{% url 'reinitialiser_participant' seance.code_session participant.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="bouton bouton--danger bouton--petit"
+            onclick="return confirm('Réinitialiser l\'appareil de cet élève ?');">Réinitialiser l'appareil</button>
+        </form>
+      </li>
+      {% empty %}
+      <li class="texte-secondaire">Aucun participant.</li>
+      {% endfor %}
+    </ul>
+  </section>
 </div>
+{% endblock %}
 
-
-<section class="carte" aria-labelledby="titre-participants">
-  <h2 id="titre-participants">Participants ({{ participants|length }})</h2>
-  <ul class="grille-participants">
-    {% for participant in participants %}
-    <li class="vignette-participant {% if participant.connecte %}vignette-participant--connecte{% endif %}">
-      <span class="nom-participant">{{ participant.student.prenom }} {{ participant.student.nom }}</span>
-      <span class="code-participant">{{ participant.student.code_etudiant }}</span>
-      <span class="etat-participant">
-        {% if participant.connecte %}Connecté{% else %}En attente{% endif %}
-      </span>
-      <form method="post" action="{% url 'reinitialiser_participant' seance.code_session participant.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="bouton bouton--danger"
-          onclick="return confirm('Réinitialiser l\'appareil de cet élève ?');">Réinitialiser l'appareil</button>
-      </form>
-    </li>
-    {% empty %}
-    <li class="texte-secondaire">Aucun participant.</li>
-    {% endfor %}
-  </ul>
-</section>
-
-<p><a class="bouton" href="{% url 'pilotage_seance' seance.code_session %}">Retour au pilotage</a></p>
+{% block scripts %}
+<script src="{% static 'qcm/participants.js' %}" defer></script>
 {% endblock %}
